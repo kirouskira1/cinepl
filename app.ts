@@ -1,4 +1,5 @@
 import express from 'express';
+import { createProxyConcurrencyLimit } from './lib/proxyLimits.ts';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { CuratedCatalogStore } from './lib/curatedCatalogs.ts';
@@ -22,6 +23,19 @@ export async function createApp() {
   void brEpgService.ensureLoaded();
 
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+  app.use(['/api/proxy-stream', '/api/img'], createProxyConcurrencyLimit());
+
+  app.get('/api/curated/status', (_req, res) => {
+    void curatedStore.ensureRemotePresetsLoaded();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(curatedStore.getRemoteStatus());
+  });
 
   // --- Media & Security Proxies ---
   app.get('/api/proxy-stream', handleProxyStreamRequest);
@@ -55,14 +69,14 @@ export async function createApp() {
   app.get('/api/curated/sources', async (req, res) => {
     await curatedStore.ensureLoaded();
     if (req.query.refresh === '1') {
-      await curatedStore.ensureRemotePresetsLoaded();
+      await curatedStore.waitForRemotePresets();
     }
     res.json({ sources: curatedStore.getSources() });
   });
 
   app.get('/api/live-tv/catalog', async (req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     const sources = curatedStore.getSources().filter((source) => source.liveCount > 0);
     const source = typeof req.query.source === 'string' ? req.query.source : 'all';
     const limit = req.query.limit ? Math.max(1, Math.min(80, Number(req.query.limit) || 40)) : undefined;
@@ -128,7 +142,7 @@ export async function createApp() {
     await curatedStore.ensureLoaded();
     void brEpgService.ensureLoaded();
     if (req.query.include_remote === '1') {
-      await curatedStore.ensureRemotePresetsLoaded();
+      await curatedStore.waitForRemotePresets();
     } else {
       // Wait briefly if background warmup is nearly finished so all CapivaraTV lists show up right away
       await Promise.race([
@@ -178,19 +192,19 @@ export async function createApp() {
   // --- Home & Curated VOD Integration ---
   app.get('/api/home/featured', async (_req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     res.json(curatedStore.getHomeFeaturedPayload());
   });
 
   app.get('/api/home/top10', async (_req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     res.json(curatedStore.getTop10Payload());
   });
 
   app.get('/api/home', async (req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     const curatedHome = curatedStore.getHomePayload();
     if (req.query.only_custom === '1') {
       res.json({ custom_sections: curatedHome.custom_sections });
@@ -201,13 +215,13 @@ export async function createApp() {
 
   app.get('/api/catalog/filters', async (_req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     res.json(curatedStore.getCatalogFiltersPayload());
   });
 
   app.get('/api/catalog/:type', async (req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     const type = req.params.type || 'all';
     const page = Math.max(1, Number(req.query.page) || 1);
     const perPage = Math.max(1, Math.min(60, Number(req.query.per_page) || 24));
@@ -224,7 +238,7 @@ export async function createApp() {
 
   app.get('/api/search', async (req, res) => {
     await curatedStore.ensureLoaded();
-    await curatedStore.ensureRemotePresetsLoaded();
+    await curatedStore.waitForRemotePresets();
     const q = typeof req.query.q === 'string' ? req.query.q : '';
     const type = typeof req.query.type === 'string' ? req.query.type : 'all';
     const page = Math.max(1, Number(req.query.page) || 1);

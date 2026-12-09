@@ -35,15 +35,25 @@ const httpsAgent = new https.Agent({
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-async function assertPublicDns(hostname: string): Promise<void> {
+export function isRasterImage(bytes: Buffer, contentType: string): boolean {
+  const type = contentType.split(';')[0].trim().toLowerCase();
+  if (type === 'image/png') return bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (type === 'image/jpeg') return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (type === 'image/gif') return /^GIF8[79]a$/.test(bytes.subarray(0, 6).toString('ascii'));
+  if (type === 'image/webp') return bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+  if (type === 'image/avif') return bytes.toString('ascii', 4, 8) === 'ftyp' && /avif|avis/.test(bytes.toString('ascii', 8, 32));
+  return false;
+}
+
+export async function resolvePublicAddresses(hostname: string): Promise<Array<{ address: string; family: number }>> {
   if (isPrivateHost(hostname)) {
     throw new Error('Disallowed host');
   }
   if (net.isIP(hostname) !== 0) {
     if (isPrivateIpAddress(hostname)) throw new Error('Disallowed host');
-    return;
+    return [{ address: hostname.replace(/^\[|\]$/g, ''), family: net.isIP(hostname.replace(/^\[|\]$/g, '')) }];
   }
-  let records: Array<{ address: string }>;
+  let records: Array<{ address: string; family: number }>;
   try {
     records = await dns.lookup(hostname, { all: true, verbatim: true });
   } catch {
@@ -57,6 +67,7 @@ async function assertPublicDns(hostname: string): Promise<void> {
       throw new Error('Disallowed host');
     }
   }
+  return records;
 }
 
 export async function openUpstreamStream(
@@ -85,7 +96,7 @@ export async function openUpstreamStream(
       throw new Error(parsed.error);
     }
 
-    await assertPublicDns(parsed.url.hostname);
+    const addresses = await resolvePublicAddresses(parsed.url.hostname.replace(/^\[|\]$/g, ''));
 
     if (opts.signal?.aborted) {
       throw new Error('Aborted');
@@ -122,6 +133,17 @@ export async function openUpstreamStream(
           agent,
           headers,
           timeout: timeoutMs,
+          // Connect only to the validated addresses, retaining the URL hostname for TLS/SNI.
+          lookup: (_hostname, options, callback) => {
+            const eligible = options.family ? addresses.filter((record) => record.family === options.family) : addresses;
+            if (!eligible.length) {
+              callback(new Error('DNS address family unavailable'), '', 0);
+            } else if (options.all) {
+              callback(null, eligible);
+            } else {
+              callback(null, eligible[0].address, eligible[0].family);
+            }
+          },
         },
         (upstreamRes) => {
           // Clear connect/header inactivity timeout once upstream responds so long-lived streams aren't killed
@@ -131,7 +153,8 @@ export async function openUpstreamStream(
             return;
           }
           settled = true;
-          opts.signal?.removeEventListener('abort', onAbort);
+          upstreamRes.once('close', () => opts.signal?.removeEventListener('abort', onAbort));
+          upstreamRes.setTimeout(15_000, () => upstreamRes.destroy(new Error('Upstream body timeout')));
           const status = upstreamRes.statusCode ?? 200;
           const location = typeof upstreamRes.headers.location === 'string'
             ? upstreamRes.headers.location
@@ -328,9 +351,11 @@ export async function handleImageProxyRequest(req: Request, res: Response): Prom
   }
 
   const ac = new AbortController();
-  req.on('close', () => {
-    if (!res.writableEnded) ac.abort();
-  });
+  const deadline = setTimeout(() => ac.abort(), 10_000);
+  const onClose = () => { if (!res.writableFinished) ac.abort(); };
+  res.once('close', onClose);
+  res.once('finish', () => { res.off('close', onClose); clearTimeout(deadline); });
+  res.once('close', () => clearTimeout(deadline));
 
   try {
     const { upstreamRes } = await openUpstreamStream(validated.url.toString(), {
@@ -340,7 +365,7 @@ export async function handleImageProxyRequest(req: Request, res: Response): Prom
 
     const status = upstreamRes.statusCode ?? 200;
     const ct = String(upstreamRes.headers['content-type'] || '');
-    if (status >= 400 || !ct.startsWith('image/')) {
+    if (status >= 400 || !/^image\/(png|jpeg|webp|gif|avif)(?:;|$)/i.test(ct)) {
       upstreamRes.destroy();
       const svg = buildChannelMonogramSvg('TV', false);
       res.status(200).setHeader('Content-Type', 'image/svg+xml; charset=utf-8').send(svg);
@@ -360,10 +385,15 @@ export async function handleImageProxyRequest(req: Request, res: Response): Prom
       }
       chunks.push(buf);
     }
+    const bytes = Buffer.concat(chunks);
+    if (!isRasterImage(bytes, ct)) {
+      res.status(200).type('image/svg+xml').send(buildChannelMonogramSvg('TV', false));
+      return;
+    }
     res.status(200);
     res.setHeader('Content-Type', ct);
     res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.send(Buffer.concat(chunks));
+    res.send(bytes);
   } catch {
     if (!res.headersSent) {
       const svg = buildChannelMonogramSvg('TV', false);

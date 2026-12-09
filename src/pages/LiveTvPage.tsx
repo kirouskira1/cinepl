@@ -1,3 +1,5 @@
+import { useCatalogRevision } from '../utils/useCatalogRevision';
+import { toggleVideoFullscreen, observeVideoFullscreen } from '../utils/fullscreen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Hls from 'hls.js';
@@ -149,11 +151,6 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
     };
   }, [candidates, candidateIndex, retryCount]);
 
-  useEffect(() => {
-    const onFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', onFullscreen);
-    return () => document.removeEventListener('fullscreenchange', onFullscreen);
-  }, []);
 
   const showControls = useCallback(() => {
     setControlsVisible(true);
@@ -177,9 +174,9 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
     video.muted = !video.muted;
     setMuted(video.muted);
   };
+  useEffect(() => observeVideoFullscreen(videoRef.current, setFullscreen), []);
   const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void containerRef.current?.requestFullscreen();
+    void toggleVideoFullscreen(containerRef.current, videoRef.current);
   };
 
   return (
@@ -207,6 +204,7 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
 export default function LiveTvPage() {
   const [params, setParams] = useSearchParams();
   const source = params.get('source') || 'all';
+  const catalogRevision = useCatalogRevision();
   const [catalog, setCatalog] = useState<LiveCatalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -235,7 +233,7 @@ export default function LiveTvPage() {
       .catch(() => { if (active) setLoadError('Não foi possível carregar as listas de canais.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [source]);
+  }, [source, catalogRevision]);
 
   useEffect(() => { try { localStorage.setItem(LIVE_FAVORITES_KEY, JSON.stringify(favorites)); } catch { /* private mode */ } }, [favorites]);
 
@@ -321,9 +319,9 @@ export default function LiveTvPage() {
           <Link className="cine-live-back" to="/" aria-label="Voltar ao CinePL"><ArrowLeft size={18} /><img src="/logo-cinepl-wide.png" alt="CinePL" /></Link>
           <h2>Categorias</h2>
           <div className="cine-live-categories-scroll">
-            <button className={category === 'all' ? 'active' : ''} onClick={() => setCategory('all')} type="button"><span className="cine-live-category-name">Todos os canais</span><span className="cine-live-category-count">{items.length}</span></button>
-            <button className={category === 'favorites' ? 'active' : ''} onClick={() => setCategory('favorites')} type="button"><Star size={16} /><span className="cine-live-category-name">Favoritos</span><span className="cine-live-category-count">{favorites.length}</span></button>
-            {catalog?.categories.filter((item) => showAdult || !item.adult).map((item) => <button key={item.id} className={category === item.id ? 'active' : ''} onClick={() => { setCategory(item.id); setMobileTab('channels'); }} type="button"><span className="cine-live-category-name">{item.name}</span><span className="cine-live-category-count">{catalog.counts[item.id] || 0}</span></button>)}
+            <button className={category === 'all' ? 'active' : ''} onClick={() => { setCategory('all'); setMobileTab('channels'); setScrollTop(0); }} type="button"><span className="cine-live-category-name">Todos os canais</span><span className="cine-live-category-count">{items.length}</span></button>
+            <button className={category === 'favorites' ? 'active' : ''} onClick={() => { setCategory('favorites'); setMobileTab('channels'); setScrollTop(0); }} type="button"><Star size={16} /><span className="cine-live-category-name">Favoritos</span><span className="cine-live-category-count">{favorites.length}</span></button>
+            {catalog?.categories.filter((item) => showAdult || !item.adult).map((item) => <button key={item.id} className={category === item.id ? 'active' : ''} onClick={() => { setCategory(item.id); setMobileTab('channels'); setScrollTop(0); }} type="button"><span className="cine-live-category-name">{item.name}</span><span className="cine-live-category-count">{catalog.counts[item.id] || 0}</span></button>)}
             {catalog?.categories.some((item) => item.adult) && <button type="button" onClick={() => { setShowAdult((value) => !value); setCategory('all'); }}>{showAdult ? 'Ocultar +18' : 'Mostrar +18'}</button>}
           </div>
         </aside>

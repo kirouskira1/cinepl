@@ -168,39 +168,26 @@ export function Top10Carousel({ title, items }: { title: string; items: MediaIte
             const rank = item.rank ?? idx + 1;
             const digits = String(rank).split('');
             const isDouble = rank >= 10;
-            const cfg = isDouble
-              ? {
-                  position: 'left-[1rem]',
-                  svgHeight: 'h-[120px] md:h-[140px]',
-                  posterMargin: 'ml-[5.5rem] md:ml-[6.5rem]',
-                }
-              : rank === 1
-                ? {
-                    position: 'left-[-2.5rem]',
-                    svgHeight: 'h-[140px] md:h-[160px]',
-                    posterMargin: 'ml-6 md:ml-7',
-                  }
-                : {
-                    position: '-left-10 md:-left-12',
-                    svgHeight: 'h-[140px] md:h-[160px]',
-                    posterMargin: 'ml-10 md:ml-12',
-                  };
+            const cfg = {
+              position: 'left-0 top-0 h-[110px] w-24 md:h-[130px] md:w-28',
+              posterMargin: 'ml-[6rem] md:ml-[7rem]',
+            };
             return (
               <div
                 key={item.id}
-                className={`group/card relative shrink-0 ${idx === 0 ? 'pl-8' : ''}`}
+                className="group/card relative shrink-0"
               >
-                <Link to={getContentPath(item)} className="block">
+                <Link to={getContentPath(item)} aria-label={`${rank}. ${item.title}`} className="block">
                   <div
                     aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-0 z-0 flex select-none items-end ${cfg.position}`}
+                    className={`pointer-events-none absolute z-0 flex select-none items-end ${cfg.position}`}
                   >
                     {digits.map((d, dIdx) => (
                       <svg
                         key={dIdx}
                         viewBox={(isDouble && TOP10_VIEWBOXES[d]) || '-8 -8 528 528'}
-                        className={`${cfg.svgHeight} w-auto`}
-                        style={isDouble ? { marginLeft: dIdx === 0 ? '-1rem' : '0.15rem' } : undefined}
+                        className="h-full min-w-0 flex-1"
+
                       >
                         <defs>
                           <linearGradient id={`top10g-${item.id}-${dIdx}`} x1="0" y1="0" x2="0" y2="1">
@@ -230,7 +217,7 @@ export function Top10Carousel({ title, items }: { title: string; items: MediaIte
                       />
                     </div>
                   </div>
-                  <p className={`mt-2 w-[135px] truncate text-sm font-medium text-gray-200 md:w-[165px] ${cfg.posterMargin}`}>
+                  <p className={`mt-2 w-[135px] min-h-10 whitespace-normal break-words text-sm font-medium text-gray-200 md:w-[165px] ${cfg.posterMargin}`}>
                     {item.title}
                   </p>
                 </Link>

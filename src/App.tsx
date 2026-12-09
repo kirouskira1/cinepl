@@ -15,7 +15,7 @@ import {
   ShortsPage,
 } from './pages/SecondaryPages';
 
-const MIN_SPLASH_MS = 2500;
+const MIN_SPLASH_MS = 1500;
 
 function CuratedSession({ children }: { children: React.ReactNode }) {
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -31,7 +31,7 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
       token: string;
       user: User;
       profiles: Profile[];
-    }>('/auth/guest')
+    }>('/auth/guest', {}, { timeout: 12000 })
       .then(({ data }) => {
         if (!active) return;
         readyTimer = window.setTimeout(() => {
@@ -54,7 +54,7 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
           alt="CinePL. Sua sessão começa agora."
           loading="eager"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-contain object-center"
         />
         {failed ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/75 px-6 text-center">

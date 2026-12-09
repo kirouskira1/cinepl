@@ -38,3 +38,11 @@ test('ignora armazenamento inválido e posição curta', () => {
   saveContinueWatching(1, { id: 5, type: 'movie', title: 'Filme', progress: 5, duration: 100 });
   assert.deepEqual(readContinueWatching(1), []);
 });
+
+test('recupera progresso antigo por alias e remove a obra ao concluir por outro ID', () => {
+  const old = { id: 10, title: '8 em Istambul - Bir Baskadir', type: 'series' as const, episodeId: 90, progress: 30, duration: 100 };
+  saveContinueWatching(1, old);
+  assert.equal(getContinueWatching(1, 'series', 20, '8 em Istambul')?.episodeId, 90);
+  saveContinueWatching(1, { ...old, id: 20, title: '8 em Istambul', progress: 96 });
+  assert.deepEqual(readContinueWatching(1), []);
+});

@@ -1,3 +1,4 @@
+import { useCatalogRevision } from '../utils/useCatalogRevision';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -44,6 +45,7 @@ export default function HomePage() {
   const [freeChannels, setFreeChannels] = useState<FreeChannelItem[]>([]);
   const [showFavoriteChannels, setShowFavoriteChannels] = useState(false);
   const [platforms, setPlatforms] = useState<PlatformItem[]>([]);
+  const catalogRevision = useCatalogRevision();
   const [slideIdx, setSlideIdx] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -63,8 +65,7 @@ export default function HomePage() {
 
     const loadAll = async () => {
       setLoading(true);
-      setHomeData(null);
-      setTop10(null);
+
       setContinueList(profile?.id ? readContinueWatching(profile.id) : []);
 
       const params: Record<string, string | number> = {
@@ -167,7 +168,7 @@ export default function HomePage() {
 
     loadAll();
     return () => controller.abort();
-  }, [profile]);
+  }, [profile, catalogRevision]);
 
   const removeContinueWatching = (item: ContinueWatchingItem) => {
     if (!profile?.id) return;

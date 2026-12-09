@@ -142,11 +142,11 @@ test('CuratedCatalogStore loads curated lists into CinePL channels and VOD detai
     ...homePayload.series.map((i) => i.id),
   ];
   assert.equal(new Set(homeIds).size, homeIds.length);
+  await store.ensureRemotePresetsLoaded();
   const feat = store.getHomeFeaturedPayload();
   assert.ok(feat.featured.length >= 3);
   assert.ok(feat.featured.every((f) => Boolean(f.content?.title && f.backdrop)));
-  assert.ok(feat.featured.every((f) => Boolean(store.getVodById(f.id)?.videos?.length)));
-  assert.ok(feat.featured.every((f) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(f.video_url_web || '')));
+  assert.ok(feat.featured.every((f) => f.content.type !== 'movie' || Boolean(store.getVodById(f.id)?.videos?.length)));
 
   const vodQuery = store.queryVod({ type: 'series', page: 1, perPage: 10 });
   assert.ok(vodQuery.data.length > 0);

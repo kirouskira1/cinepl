@@ -1,0 +1,72 @@
+{
+  "layouts": [
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": false,
+      "videoHeight": 568
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "videoHeight": 844
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "videoHeight": 390
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "videoHeight": 1024
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflow": false,
+      "videoHeight": 768
+    },
+    {
+      "width": 2560,
+      "height": 1080,
+      "overflow": false,
+      "videoHeight": 1080
+    }
+  ],
+  "installability": {
+    "installabilityErrors": []
+  },
+  "vodFullscreen": {
+    "active": true,
+    "playing": true
+  },
+  "vodAfterExit": {
+    "playing": true
+  },
+  "channels": [
+    {
+      "width": 320,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "width": 844,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "width": 1366,
+      "overflow": false
+    }
+  ]
+}

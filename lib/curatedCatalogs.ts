@@ -1,3 +1,5 @@
+import { catalogAlias, catalogSearchText } from '../src/utils/catalogIdentity.ts';
+import { fetchRemoteBytes } from './remoteFetch.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -112,6 +114,7 @@ export interface CineplVideoSource {
 }
 
 export interface CineplEpisode {
+  legacy_ids?: number[];
   id: number;
   number: number;
   title: string;
@@ -158,33 +161,7 @@ export interface CineplFeaturedItem {
 
 // Preferência editorial para lançamentos de 2026; o hero também usa o acervo quando eles faltam.
 // Fonte: https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/released-in-2026
-const TOP_2026_MOVIES = [
-  ['Spider-Man: Brand New Day', 'Homem-Aranha: Um Novo Dia'],
-  ['The Odyssey', 'A Odisseia'],
-  ['Toy Story 5'],
-  ['Michael'],
-  ['The Super Mario Galaxy Movie', 'Super Mario Galaxy: O Filme'],
-  ['The Devil Wears Prada 2', 'O Diabo Veste Prada 2'],
-  ['Project Hail Mary', 'Devoradores de Estrelas'],
-  ['Pegasus 3'],
-  ['Minions & Monsters', 'Minions e Monstros'],
-  ['Obsession', 'Obsessão'],
-  ['The Hunger Games: Sunrise on the Reaping', 'Jogos Vorazes: Amanhecer na Colheita'],
-  ['Resident Evil'],
-  ['Backrooms'],
-  ['Hoppers'],
-  ['The Mandalorian and Grogu'],
-].map((aliases) => aliases.map(normalizeText));
-
 const MOBTV_2026_TITLES = new Set(['Devoradores de Estrelas', 'Como Roubar um Banco'].map(normalizeText));
-
-const HERO_TRAILERS = [
-  { title: 'A Casa da Armadilha', youtubeId: 'mZJYxUqXuCM' },
-  { title: '10DANCE', youtubeId: '4iZZGBMlFbc' },
-  { title: 'A Casa do Engano', youtubeId: 'nwtUswJKRs4' },
-  { title: '31 Minutos Natal Escaldante', youtubeId: 'dgh68nZf9uM' },
-  { title: 'A Casa Mágica da Gabby O Filme', youtubeId: 'usYZ2AqRveo' },
-];
 
 export interface CuratedSourceMeta {
   id: string;
@@ -512,22 +489,6 @@ export function parseM3uText(text: string, sourceId: string, sourceName: string,
   return items;
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = 9000): Promise<Response | null> {
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), timeoutMs);
-  try {
-    const resp = await fetch(url, {
-      signal: ac.signal,
-      headers: { 'User-Agent': 'CapivaraTV/1.0' },
-    });
-    if (!resp.ok) return null;
-    return resp;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export class CuratedCatalogStore {
   private channels: CineplChannelItem[] = [];
@@ -550,6 +511,34 @@ export class CuratedCatalogStore {
   private initPromise: Promise<void> | null = null;
   private remotePromise: Promise<void> | null = null;
   private remoteLoaded = false;
+  private remoteRetryAt = 0;
+  private completedRemoteTasks = new Set<string>();
+  private failedRemoteTasks = new Set<string>();
+  private initialHomeLoaded = false;
+
+  getRemoteStatus() {
+    return { loading: Boolean(this.remotePromise), complete: this.remoteLoaded, revision: this.completedRemoteTasks.size, retryAt: this.remoteRetryAt, failedSources: [...this.failedRemoteTasks] };
+  }
+
+  async waitForRemotePresets(timeoutMs = 7000): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([this.ensureRemotePresetsLoaded(), new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); })]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async runRemoteTask(key: string, task: () => Promise<boolean>): Promise<boolean> {
+    if (this.completedRemoteTasks.has(key)) return true;
+    let succeeded = false;
+    try { succeeded = await task(); } catch { /* Preserve successful sources for the next retry. */ }
+    if (succeeded) {
+      this.completedRemoteTasks.add(key);
+      this.failedRemoteTasks.delete(key);
+    } else this.failedRemoteTasks.add(key);
+    return succeeded;
+  }
 
   constructor(private readonly projectRoot: string) {}
 
@@ -605,6 +594,7 @@ export class CuratedCatalogStore {
 
       if (mobtvHome) {
         this.ingestMobtvHomeLiveOnly(mobtvHome);
+        this.initialHomeLoaded = true;
       }
 
       this.initialized = true;
@@ -616,10 +606,10 @@ export class CuratedCatalogStore {
   }
 
   private async fetchJsonUrl<T>(url: string, timeoutMs = 8000): Promise<T | null> {
-    const resp = await fetchWithTimeout(url, timeoutMs);
-    if (!resp) return null;
+    const bytes = await fetchRemoteBytes(url, timeoutMs);
+    if (!bytes) return null;
     try {
-      return (await resp.json()) as T;
+      return JSON.parse(bytes.toString('utf8')) as T;
     } catch {
       return null;
     }
@@ -1157,13 +1147,31 @@ export class CuratedCatalogStore {
   }
 
   async ensureRemotePresetsLoaded(): Promise<void> {
-    if (this.remoteLoaded) return;
+    if (this.remoteLoaded || Date.now() < this.remoteRetryAt) return;
     if (this.remotePromise) return this.remotePromise;
 
     this.remotePromise = (async () => {
       await this.ensureLoaded();
 
       // The public MobTV index contains more categories than the original home rails.
+      const recoveryTasks = [
+        this.runRemoteTask('home', async () => {
+          if (this.initialHomeLoaded) return true;
+          const home = await this.fetchMobtvJson<MobtvHomeJson>('home.json');
+          if (!home) return false;
+          this.ingestMobtvHomeVodOnly(home);
+          this.ingestMobtvHomeLiveOnly(home);
+          this.initialHomeLoaded = true;
+          return true;
+        }),
+        this.runRemoteTask('discover', async () => {
+          if (this.discoverRows.length) return true;
+          const payload = await this.fetchJsonUrl<{ rows?: DiscoverRow[] }>(DISCOVER_URL);
+          if (!Array.isArray(payload?.rows)) return false;
+          this.discoverRows = payload.rows;
+          return true;
+        }),
+      ];
       const catalogIndexPromise = this.fetchMobtvJson<{
         movies?: Array<{ slug: string; label: string }>;
         series?: Array<{ slug: string; label: string }>;
@@ -1172,11 +1180,9 @@ export class CuratedCatalogStore {
       // Fetch CapivaraTV's exact remote M3U presets + full MobTV categories concurrently
       const m3uTasks = [...REMOTE_M3U_PRESETS]
         .sort((a, b) => a.priority - b.priority)
-        .map(async (preset) => {
-          const resp = await fetchWithTimeout(preset.url, 10_000);
-          if (!resp) return;
-          const arrayBuf = Buffer.from(await resp.arrayBuffer());
-          if (arrayBuf.length > 25 * 1024 * 1024) return;
+        .map((preset) => this.runRemoteTask(preset.id, async () => {
+          const arrayBuf = await fetchRemoteBytes(preset.url, 10_000);
+          if (!arrayBuf) return false;
           const isGz = preset.isGzip || (arrayBuf.length >= 2 && arrayBuf[0] === 0x1f && arrayBuf[1] === 0x8b);
           const rawBuf = isGz
             ? zlib.gunzipSync(arrayBuf, { maxOutputLength: 40 * 1024 * 1024 })
@@ -1185,7 +1191,8 @@ export class CuratedCatalogStore {
           if (items.length > 0) {
             this.ingestRawList({ id: preset.id, name: preset.name, kind: 'remote-m3u', customItems: items }, true);
           }
-        });
+          return items.length > 0;
+        }));
 
       const catalogIndex = await catalogIndexPromise;
       const validCategory = (cat: { slug: string; label: string }) => /^[a-z0-9-]+$/.test(cat.slug) && Boolean(cat.label);
@@ -1194,33 +1201,40 @@ export class CuratedCatalogStore {
       const movieCategories = indexedMovies?.length ? indexedMovies : MOBTV_MOVIE_SLUGS;
       const seriesCategories = indexedSeries?.length ? indexedSeries : MOBTV_SERIES_SLUGS;
 
-      const mobtvMovieTasks = movieCategories.map(async (cat) => {
+      const mobtvMovieTasks = movieCategories.map((cat) => this.runRemoteTask(`movies/${cat.slug}`, async () => {
         const rows = await this.fetchMobtvJson<MobtvVodRawItem[]>(`movies/${cat.slug}.json`);
-        if (!Array.isArray(rows)) return;
+        if (!Array.isArray(rows)) return false;
         for (const row of rows) {
           this.ingestMobtvVodRecord(row, 'movie', cat.label, cat.slug);
         }
-      });
+        return true;
+      }));
 
-      const mobtvSeriesTasks = seriesCategories.map(async (cat) => {
+      const mobtvSeriesTasks = seriesCategories.map((cat) => this.runRemoteTask(`series/${cat.slug}`, async () => {
         const rows = await this.fetchMobtvJson<MobtvVodRawItem[]>(`series/${cat.slug}.json`);
-        if (!Array.isArray(rows)) return;
+        if (!Array.isArray(rows)) return false;
         this.mobtvSeriesSlugCache.set(cat.slug, rows);
         for (const row of rows) {
           this.ingestMobtvVodRecord(row, 'series', cat.label, cat.slug);
         }
-      });
+        return true;
+      }));
 
-      await Promise.allSettled([...m3uTasks, ...mobtvMovieTasks, ...mobtvSeriesTasks]);
+      const results = await Promise.all([...recoveryTasks, ...m3uTasks, ...mobtvMovieTasks, ...mobtvSeriesTasks]);
 
       // Update mobtv-vod-2026 count & enrich Avatar/Animes without cover via AniList
       const mobtvMeta = this.sourcesMap.get('mobtv-vod-2026');
       if (mobtvMeta) {
         mobtvMeta.vodCount = this.vods.filter((v) => v.source_id === 'mobtv-vod-2026').length;
       }
-      await this.enrichMissingAnimeCovers();
-      this.remoteLoaded = true;
-    })();
+      this.remoteLoaded = Boolean(catalogIndex) && results.every(Boolean);
+      this.remoteRetryAt = this.remoteLoaded ? 0 : Date.now() + 30_000;
+      void this.enrichMissingAnimeCovers();
+    })().catch(() => {
+      this.remoteRetryAt = Date.now() + 30_000;
+    }).finally(() => {
+      this.remotePromise = null;
+    });
 
     return this.remotePromise;
   }
@@ -1333,7 +1347,72 @@ export class CuratedCatalogStore {
     };
   }
 
+  private listingIdentity(item: CineplContentDetail): string {
+    return getCanonicalVodBase(item.type, catalogAlias(item.title) || item.title);
+  }
+
+  private uniqueListings(items: CineplContentDetail[]): CineplContentDetail[] {
+    const seen = new Set<string>();
+    return items.filter((item) => {
+      const identity = this.listingIdentity(item);
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
+    });
+  }
+
+  private mergeAliasDetails(item: CineplContentDetail): CineplContentDetail {
+    if (!catalogAlias(item.title)) return item;
+    const siblings = this.vods.filter((other) => other.id !== item.id && this.listingIdentity(other) === this.listingIdentity(item));
+    const seasons = new Map<number, CineplSeason>();
+    for (const source of [item, ...siblings]) {
+      for (const season of source.seasons || []) {
+        let target = seasons.get(season.number);
+        if (!target) {
+          target = { ...season, episodes: [] };
+          seasons.set(season.number, target);
+        }
+        for (const episode of season.episodes) {
+          const previous = target.episodes.find((entry) => entry.number === episode.number);
+          if (!previous) target.episodes.push({ ...episode, videos: [...episode.videos] });
+          else {
+            previous.legacy_ids = [...new Set([...(previous.legacy_ids || []), episode.id])];
+            for (const video of episode.videos) {
+              if (!previous.videos.some((entry) => entry.url === video.url)) previous.videos.push(video);
+            }
+          }
+        }
+      }
+    }
+    for (const season of seasons.values()) {
+      season.episodes.sort((a, b) => a.number - b.number);
+      for (const episode of season.episodes) this.episodeVideosByEpId.set(episode.id, episode.videos);
+    }
+    return { ...item, seasons: [...seasons.values()].sort((a, b) => a.number - b.number) };
+  }
+
+  async getVodByIdAsync(id: number): Promise<CineplContentDetail | null> {
+    const item = this.vodById.get(id);
+    if (!item) return null;
+    const siblings = catalogAlias(item.title)
+      ? this.vods.filter((other) => other.id !== id && this.listingIdentity(other) === this.listingIdentity(item))
+      : [];
+    await Promise.all([item, ...siblings].map((entry) => this.getVodRawByIdAsync(entry.id)));
+    return this.getVodById(id);
+  }
+
+  private correctArtwork(detail: CineplContentDetail): CineplContentDetail {
+    const posters: Record<string, string> = {
+      'a dona': '/posters/a-dona.jpg',
+      '2035 dimensao proibida': '/posters/2035-dimensao-proibida.webp',
+      '30 dias de noite 1': '/posters/30-dias-de-noite.webp',
+    };
+    const poster = posters[normalizeText(detail.title)];
+    return poster ? { ...detail, poster, backdrop: poster, backdrop_titled: poster, has_real_poster: true } : detail;
+  }
+
   toMediaItem(detail: CineplContentDetail, rank?: number): CineplMediaItem {
+    detail = this.correctArtwork(detail);
     return {
       id: detail.id,
       title: detail.title,
@@ -1356,7 +1435,7 @@ export class CuratedCatalogStore {
     };
   }
 
-  async getVodByIdAsync(id: number): Promise<CineplContentDetail | null> {
+  private async getVodRawByIdAsync(id: number): Promise<CineplContentDetail | null> {
     const item = this.vodById.get(id);
     if (!item) return null;
 
@@ -1385,20 +1464,20 @@ export class CuratedCatalogStore {
     }
 
     const related = this.vods
-      .filter((v) => v.id !== id && v.has_real_poster && v.type === item.type)
+      .filter((v) => this.listingIdentity(v) !== this.listingIdentity(item) && v.has_real_poster && v.type === item.type)
       .slice(0, 12)
       .map((v) => this.toMediaItem(v));
-    return { ...item, related };
+    return { ...this.correctArtwork(this.mergeAliasDetails(item)), related };
   }
 
   getVodById(id: number): CineplContentDetail | null {
     const item = this.vodById.get(id);
     if (!item) return null;
     const related = this.vods
-      .filter((v) => v.id !== id && v.has_real_poster && v.type === item.type)
+      .filter((v) => this.listingIdentity(v) !== this.listingIdentity(item) && v.has_real_poster && v.type === item.type)
       .slice(0, 12)
       .map((v) => this.toMediaItem(v));
-    return { ...item, related };
+    return { ...this.correctArtwork(this.mergeAliasDetails(item)), related };
   }
 
   getVideoResolution(videoId: number): { url: string; title: string } | null {
@@ -1438,7 +1517,7 @@ export class CuratedCatalogStore {
       const qNorm = normalizeText(opts.q);
       list = list.filter(
         (v) =>
-          normalizeText(v.title).includes(qNorm) ||
+          catalogSearchText(v.title).includes(qNorm) ||
           v.genres.some((g) => normalizeText(g).includes(qNorm)),
       );
     }
@@ -1456,6 +1535,7 @@ export class CuratedCatalogStore {
       list = [...list].sort((a, b) => Number(b.has_real_poster) - Number(a.has_real_poster));
     }
 
+    list = this.uniqueListings(list);
     const page = Math.max(1, opts.page || 1);
     const perPage = Math.max(1, Math.min(60, opts.perPage || 24));
     const total = list.length;
@@ -1501,12 +1581,12 @@ export class CuratedCatalogStore {
 
   getHomePayload() {
     // Home strictly shows unique items with REAL posters/backdrops!
-    const usedIds = new Set<number>();
+    const usedIds = new Set<string>();
     const pickUnique = (pool: CineplContentDetail[], limit: number): CineplMediaItem[] => {
       const picked: CineplMediaItem[] = [];
       for (const item of pool) {
-        if (!item.has_real_poster || usedIds.has(item.id)) continue;
-        usedIds.add(item.id);
+        if (!item.has_real_poster || usedIds.has(this.listingIdentity(item))) continue;
+        usedIds.add(this.listingIdentity(item));
         picked.push(this.toMediaItem(item));
         if (picked.length >= limit) break;
       }
@@ -1556,41 +1636,18 @@ export class CuratedCatalogStore {
   }
 
   getHomeFeaturedPayload(): { featured: CineplFeaturedItem[] } {
-    const trailerMatches = HERO_TRAILERS.flatMap(({ title, youtubeId }) => {
-      const detail = this.vods.find((item) => normalizeText(item.title) === normalizeText(title));
-      return detail && detail.has_real_poster && detail.backdrop && detail.videos?.length
-        ? [{ detail, youtubeId }]
-        : [];
-    });
-    const ranked2026 = this.vods
-      .filter((detail) =>
-        detail.type === 'movie' &&
-        Number(detail.year) === 2026 &&
-        detail.has_real_poster &&
-        detail.backdrop.includes('tmdb.org') &&
-        Boolean(detail.videos?.length),
-      )
-      .map((detail) => ({
-        detail,
-        rank: TOP_2026_MOVIES.findIndex((aliases) => aliases.includes(normalizeText(detail.title))),
-      }))
-      .filter(({ rank }) => rank >= 0)
-      .sort((a, b) => a.rank - b.rank)
-      .map(({ detail }) => detail);
-
-    const fallbackCandidates = [
-      ...ranked2026,
-      ...this.heroSeeds,
-      ...this.matchDiscoverList('movie', 'trending'),
-      ...this.vods.filter((detail) => detail.type === 'movie' && detail.has_real_poster),
+    const editorialTitles = [
+      ['Devoradores de Estrelas'], ['Obsessão'], ['Sterling Point'],
+      ['Backrooms Um Não-Lugar', 'Backrooms'], ['Como Roubar um Banco'],
     ];
-    const candidates = trailerMatches.length >= 3
-      ? trailerMatches
-      : fallbackCandidates.map((detail) => ({ detail, youtubeId: '' }));
+    const candidates = editorialTitles.flatMap((aliases) => {
+      const detail = this.vods.find((item) => aliases.some((title) => normalizeText(item.title) === normalizeText(title)));
+      return detail ? [{ detail, youtubeId: '' }] : [];
+    });
     const seen = new Set<number>();
     const featured: CineplFeaturedItem[] = [];
     for (const { detail, youtubeId } of candidates) {
-      if (seen.has(detail.id) || !detail.has_real_poster || !detail.backdrop || !detail.videos?.length) continue;
+      if (seen.has(detail.id) || !detail.has_real_poster || !detail.backdrop || (detail.type === 'movie' && !detail.videos?.length)) continue;
       seen.add(detail.id);
       featured.push({
         id: detail.id,
@@ -1621,11 +1678,11 @@ export class CuratedCatalogStore {
       ...this.heroSeeds.filter((v) => v.type === 'movie'),
       ...this.vods.filter((v) => v.type === 'movie' && v.has_real_poster),
     ];
-    const seenMovies = new Set<number>();
+    const seenMovies = new Set<string>();
     const movies: CineplMediaItem[] = [];
     for (const m of movieCandidates) {
-      if (!m.has_real_poster || seenMovies.has(m.id)) continue;
-      seenMovies.add(m.id);
+      if (!m.has_real_poster || seenMovies.has(this.listingIdentity(m))) continue;
+      seenMovies.add(this.listingIdentity(m));
       movies.push(this.toMediaItem(m, movies.length + 1));
       if (movies.length >= 10) break;
     }
@@ -1635,11 +1692,11 @@ export class CuratedCatalogStore {
       ...this.heroSeeds.filter((v) => v.type !== 'movie'),
       ...this.vods.filter((v) => v.type !== 'movie' && v.has_real_poster),
     ];
-    const seenSeries = new Set<number>();
+    const seenSeries = new Set<string>();
     const series: CineplMediaItem[] = [];
     for (const s of seriesCandidates) {
-      if (!s.has_real_poster || seenSeries.has(s.id)) continue;
-      seenSeries.add(s.id);
+      if (!s.has_real_poster || seenSeries.has(this.listingIdentity(s))) continue;
+      seenSeries.add(this.listingIdentity(s));
       series.push(this.toMediaItem(s, series.length + 1));
       if (series.length >= 10) break;
     }

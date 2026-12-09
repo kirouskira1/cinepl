@@ -1,3 +1,4 @@
+import { toggleVideoFullscreen, observeVideoFullscreen } from '../utils/fullscreen';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Hls from 'hls.js';
@@ -528,16 +529,9 @@ export default function PlayerPage() {
     }
   };
 
+  useEffect(() => observeVideoFullscreen(videoRef.current, setFullscreen), []);
   const toggleFullscreen = () => {
-    const el = containerRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-      setFullscreen(false);
-    } else {
-      el.requestFullscreen?.().catch(() => {});
-      setFullscreen(true);
-    }
+    void toggleVideoFullscreen(containerRef.current, videoRef.current);
   };
 
   const fmt = (sec: number) => {
@@ -551,7 +545,7 @@ export default function PlayerPage() {
   };
 
   return (
-    <div ref={containerRef} className="relative flex h-screen w-screen flex-col bg-black text-white">
+    <div ref={containerRef} className="cine-vod-player relative flex h-dvh w-full flex-col bg-black text-white">
       <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent px-6 py-4">
         <button
           type="button"
@@ -561,8 +555,8 @@ export default function PlayerPage() {
           <ArrowLeft className="h-4 w-4" />
           <span>Voltar</span>
         </button>
-        <div className="max-w-xl px-4 text-center">
-          <p className="text-sm font-bold">{title}</p>
+        <div className="min-w-0 max-w-xl flex-1 px-2 text-center">
+          <p className="break-words text-sm font-bold">{title}</p>
           {epgInfo.current ? (
             <p className="truncate text-xs text-gray-300">
               Agora: {epgInfo.current.title}
@@ -657,7 +651,7 @@ export default function PlayerPage() {
         ) : null}
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={togglePlay}

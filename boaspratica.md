@@ -1,0 +1,32 @@
+﻿# Auditoria de boas práticas do CinePL
+
+As mudanças incluem correções de identidade, apresentação, navegação, recuperação de rede e reprodução. Foram preservados os dados locais existentes por compatibilidade de IDs e de títulos alternativos. A suíte automatizada contém 26 testes, incluindo regressões específicas desta implementação.
+
+| Área | Implementação |
+|---|---|
+| Identidade de obras | Aliases explícitos identificam variantes confirmadas. A busca e a paginação exibem uma entrada por identidade. Os detalhes continuam resolvendo os dois IDs antigos e reúnem episódios e opções de mídia. |
+| Favoritos e progresso | A leitura reconhece aliases e conserva o ID salvo. A seleção de episódios considera IDs legados e a conclusão de uma obra remove também o progresso associado ao alias. |
+| Metadados | Capas locais corrigem o reaproveitamento de imagens nos casos citados. A Dona e A Dona do Pedaço mantêm seus episódios individuais. |
+| Hero e rankings | Seleção editorial ordenada, série com destino próprio e números com largura reservada. Links anunciam posição e título. |
+| Mobile | Seleção de Favoritos muda filtro e aba. A abertura mostra a arte inteira por um mínimo de 1,5 segundo. Players usam altura dinâmica e áreas seguras. |
+| Recuperação de rede | Fontes bem-sucedidas são preservadas e falhas podem ser repetidas após 30 segundos. O endpoint de estado não expõe URLs de reprodução. Home e Canais atualizam quando novas fontes chegam. |
+| Reprodução | Tela cheia compartilhada, estado derivado de eventos reais e alternativa nativa de vídeo. A proteção do proxy preserva Range, HLS e cancelamento. |
+| PWA | Manifesto, ícones, worker em produção e página offline. A ativação segue o ciclo padrão do service worker para respeitar clientes em uso. |
+
+## Verificação
+
+- Verificação TypeScript e build concluídos.
+- 26 testes automatizados aprovados, com casos de DNS, assinatura de imagens, limites de transferência, recuperação das listas, aliases, favoritos, progresso e alternativa de tela cheia.
+- Home conferida em seis resoluções, de 320×568 até 2560×1080, sem rolagem horizontal acidental.
+- Chromium e WebKit usados para verificar a interface. O relatório de manifesto não apresentou erros.
+- Relatórios e capturas estão em .verification/. A verificação de tela cheia usa também um vídeo gerado localmente para observar continuidade sem depender de um provedor externo.
+
+## Validação restante e observações
+
+Instalação via HTTPS em Android e iPhone físicos, apresentação nativa de mídia nesses aparelhos e atualização sobre instalação física existente continuam sem execução nesta sessão. A emulação WebKit complementa essa validação. O build emite avisos sobre o tamanho do bundle e o uso existente de __dirname na configuração Vite.
+
+## Origem das capas corrigidas
+
+A capa de A Dona veio dos metadados de Soy tu dueña no TVmaze. As capas de 30 Dias de Noite e 2035 vieram das fichas do Omelete. Os arquivos são servidos localmente para conservar a correção quando o catálogo remoto repetir a arte equivocada.
+
+[TVmaze — Soy tu dueña](https://www.tvmaze.com/shows/89420/soy-tu-duena), [Omelete — 30 Dias de Noite](https://www.omelete.com.br/filmes/ficha/30-dias-de-noite), [Omelete — 2035 Dimensão Proibida](https://www.omelete.com.br/filmes/ficha/2035-dimensao-proibida).

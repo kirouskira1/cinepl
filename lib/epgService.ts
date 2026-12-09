@@ -1,3 +1,4 @@
+import { fetchRemoteBytes } from './remoteFetch.ts';
 import { cleanMediaTitle, extractChannelLogoLookupKeys, normalizeText, stripQualityTags } from './channelLogo.ts';
 
 export interface EpgProgramInfo {
@@ -130,12 +131,9 @@ class EpgService {
       try {
         const results = await Promise.allSettled(
           BR_EPG_SOURCES.map(async (url) => {
-            const resp = await fetch(url, {
-              signal: AbortSignal.timeout(10_000),
-              headers: { 'User-Agent': 'CinePL-EPG/1.0' },
-            });
-            if (!resp.ok) return null;
-            const xml = await resp.text();
+            const bytes = await fetchRemoteBytes(url, 10_000, 40 * 1024 * 1024);
+            if (!bytes) return null;
+            const xml = bytes.toString('utf8');
             return parseEpgXmlLite(xml);
           }),
         );

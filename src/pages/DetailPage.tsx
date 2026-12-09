@@ -42,6 +42,7 @@ interface VideoSource {
 }
 
 interface EpisodeItem {
+  legacy_ids?: number[];
   id: number;
   number?: number;
   title?: string;
@@ -276,8 +277,10 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
     fallbackSubtitles: SubtitleSource[] = [],
   ) => {
     if (!item) return;
-    const savedProgress = profile?.id ? getContinueWatching(profile.id, resolvedKind, item.id) : undefined;
-    const resumePosition = savedProgress && savedProgress.episodeId === episodeId ? savedProgress.progress : 0;
+    const savedProgress = profile?.id ? getContinueWatching(profile.id, resolvedKind, item.id, item.title) : undefined;
+    const selectedEpisode = item.seasons?.flatMap((season) => season.episodes || []).find((episode) => episode.id === episodeId);
+    const sameEpisode = savedProgress && (savedProgress.episodeId === episodeId || selectedEpisode?.legacy_ids?.includes(savedProgress.episodeId || 0));
+    const resumePosition = sameEpisode ? savedProgress.progress : 0;
     setResolvingPlay(true);
     setPlayError('');
     try {
@@ -444,9 +447,9 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
     const key = `${resolvedKind}:${item.id}`;
     if (autoResumeKey.current === key) return;
     autoResumeKey.current = key;
-    const saved = profile?.id ? getContinueWatching(profile.id, resolvedKind, item.id) : undefined;
-    const season = item.seasons?.find((candidate) => candidate.episodes?.some((episode) => episode.id === saved?.episodeId));
-    const episode = season?.episodes?.find((candidate) => candidate.id === saved?.episodeId);
+    const saved = profile?.id ? getContinueWatching(profile.id, resolvedKind, item.id, item.title) : undefined;
+    const season = item.seasons?.find((candidate) => candidate.episodes?.some((episode) => (episode.id === saved?.episodeId || episode.legacy_ids?.includes(saved?.episodeId || 0))));
+    const episode = season?.episodes?.find((candidate) => (candidate.id === saved?.episodeId || candidate.legacy_ids?.includes(saved?.episodeId || 0)));
     void handlePlayMain(episode, season?.number);
   }, [item, location.state, profile?.id, resolvedKind]);
 

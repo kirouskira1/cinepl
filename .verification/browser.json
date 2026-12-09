@@ -1,0 +1,188 @@
+{
+  "layouts": [
+    {
+      "width": 320,
+      "overflow": false,
+      "rankLinks": 2,
+      "height": 568
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "rankLinks": 2,
+      "height": 844
+    },
+    {
+      "width": 844,
+      "overflow": false,
+      "rankLinks": 2,
+      "height": 390
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "rankLinks": 2,
+      "height": 1024
+    },
+    {
+      "width": 1366,
+      "overflow": false,
+      "rankLinks": 2,
+      "height": 768
+    },
+    {
+      "width": 2560,
+      "overflow": false,
+      "rankLinks": 2,
+      "height": 1080
+    }
+  ],
+  "errors": [],
+  "rankLayout": [
+    {
+      "label": "1. Como Roubar um Banco",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "2. Obsessão",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "3. Devoradores de Estrelas",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "4. Backrooms Um Não-Lugar",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "5. A Casa da Armadilha",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "6. A Carta de Natal",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "7. A Casa dos Segredos Enterrados",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "8. 10DANCE",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "9. 31 Minutos Natal Escaldante",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "10. A Casa do Engano",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "1. Signal",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "2. Maxton Hall O Mundo Entre Nos",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "3. Only Murders in the Building",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "4. Pride and Prejudice",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "5. Dexter Ressurreicao",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "6. Strike",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "7. Terra da Mafia",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "8. Bad Monkey",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "9. Tulsa King",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    },
+    {
+      "label": "10. O Senhor dos Anéis Os Anéis de Poder",
+      "numberOverPoster": false,
+      "nameOverPoster": false
+    }
+  ],
+  "manifest": {
+    "url": "http://localhost:3000/manifest.webmanifest",
+    "errors": [],
+    "data": "{\n  \"id\": \"/\",\n  \"name\": \"CinePL\",\n  \"short_name\": \"CinePL\",\n  \"start_url\": \"/\",\n  \"scope\": \"/\",\n  \"display\": \"standalone\",\n  \"background_color\": \"#0a0e1a\",\n  \"theme_color\": \"#0a0e1a\",\n  \"icons\": [\n    { \"src\": \"/icon-192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\" },\n    { \"src\": \"/icon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\", \"purpose\": \"any maskable\" }\n  ]\n}\n",
+    "parsed": {
+      "scope": "http://localhost:3000/"
+    },
+    "manifest": {
+      "backgroundColor": "rgba(10,14,26,1)",
+      "display": "kStandalone",
+      "icons": [
+        {
+          "url": "http://localhost:3000/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "url": "http://localhost:3000/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ],
+      "id": "http://localhost:3000/",
+      "name": "CinePL",
+      "orientation": "DEFAULT",
+      "preferRelatedApplications": false,
+      "scope": "http://localhost:3000/",
+      "startUrl": "http://localhost:3000/",
+      "themeColor": "rgba(10,14,26,1)"
+    }
+  },
+  "pwa": {
+    "controlled": true,
+    "cacheKeys": [
+      "cinepl-static-v1"
+    ],
+    "manifest": "/manifest.webmanifest"
+  },
+  "favorites": "cine-live-shell cine-live-tab-channels",
+  "fullscreen": true,
+  "offline": "CinePL\n\nConecte-se à internet para acessar o catálogo e reproduzir.\n\nTentar novamente",
+  "webkit": {
+    "overflow": false,
+    "title": "CinePL — Streaming"
+  }
+}

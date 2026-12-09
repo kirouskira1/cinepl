@@ -32,3 +32,15 @@ test('ignora dados de favoritos inválidos no armazenamento', () => {
   values.set('cinepl-curated-favorites-v1', '{');
   assert.deepEqual(readCuratedFavorites(), []);
 });
+
+test('preserva favoritos antigos e evita cartões duplicados para aliases confirmados', () => {
+  values.set('cinepl-curated-favorites-v1', JSON.stringify([
+    { id: 10, title: '8 em Istambul - Bir Baskadir', type: 'series' },
+    { id: 20, title: '8 em Istambul', type: 'series' },
+  ]));
+  assert.equal(readCuratedFavorites().length, 1);
+  assert.equal(readCuratedFavorites()[0].id, 10);
+  assert.equal(isCuratedFavorite({ id: 20, title: '8 em Istambul', type: 'series' }), true);
+  assert.equal(toggleCuratedFavorite({ id: 20, title: '8 em Istambul', type: 'series' }), false);
+  assert.equal(readCuratedFavorites().length, 0);
+});
