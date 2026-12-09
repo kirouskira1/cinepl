@@ -378,7 +378,7 @@ export async function handleChannelLogoRequest(req: Request, res: Response): Pro
   const forceSvg = req.query.svg === '1';
 
   if (!forceSvg) {
-    const projectRoot = path.resolve(import.meta.dirname, '..');
+    const projectRoot = process.env.VERCEL ? process.cwd() : path.resolve(import.meta.dirname, '..');
     const index = await loadChannelLogoIndex(projectRoot);
     const logoUrl = index ? findChannelLogoUrl(index, rawName) : null;
     if (logoUrl) {
