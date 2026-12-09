@@ -78,3 +78,11 @@
 - [ ] Conferir atualização sobre uma instalação física existente e suas preferências salvas.
 
 Esses cenários não foram executados em dispositivos físicos nesta sessão. Os relatórios e capturas da verificação automatizada ficam em .verification/. O build ainda emite aviso sobre o tamanho do bundle e sobre __dirname no carregador nativo futuro do Vite.
+
+## Tarefa 10 — Retorno entre telas
+
+- [x] Revisar todas as famílias de rotas e identificar telas sem retorno visível.
+- [x] Adicionar Voltar no cabeçalho das páginas internas.
+- [x] Manter Voltar e Início acessíveis em Canais ao Vivo no desktop e nas três abas mobile.
+- [x] Tratar acesso direto e saída do player com destino interno quando não existe histórico.
+- [x] Conferir retorno à página anterior, acessos diretos, Shorts e cabeçalhos em 1024, 1280 e 1366 px, além do perfil mobile do iPhone 11 Pro no WebKit.

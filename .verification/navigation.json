@@ -1,0 +1,139 @@
+{
+  "errors": [
+    "/localhost:3000/api/curated/status due to access control checks.",
+    "/localhost:3000/api/home/featured due to access control checks.",
+    "/localhost:3000/api/home?device=web&limit=15&include_continue=0&include_custom=0&profile_id=1 due to access control checks.",
+    "/localhost:3000/api/home/top10 due to access control checks.",
+    "/localhost:3000/api/live-tv/catalog?limit=40 due to access control checks.",
+    "/localhost:3000/api/platforms due to access control checks."
+  ],
+  "routes": [
+    {
+      "route": "/catalog",
+      "back": true
+    },
+    {
+      "route": "/catalog/movies",
+      "back": true
+    },
+    {
+      "route": "/movies/9833253",
+      "back": true
+    },
+    {
+      "route": "/series/9922916",
+      "back": true
+    },
+    {
+      "route": "/animes/99999999",
+      "back": true
+    },
+    {
+      "route": "/share/movie/9833253",
+      "back": true
+    },
+    {
+      "route": "/search",
+      "back": true
+    },
+    {
+      "route": "/my-list",
+      "back": true
+    },
+    {
+      "route": "/platforms/1",
+      "back": true
+    },
+    {
+      "route": "/free-channels",
+      "back": true
+    },
+    {
+      "route": "/shorts",
+      "back": true
+    },
+    {
+      "route": "/football",
+      "back": true
+    },
+    {
+      "route": "/football/leagues/1",
+      "back": true
+    },
+    {
+      "route": "/football/teams/1",
+      "back": true
+    },
+    {
+      "route": "/football/matches/1",
+      "back": true
+    },
+    {
+      "route": "/player",
+      "directFallback": true
+    },
+    {
+      "route": "/live",
+      "directFallback": true
+    },
+    {
+      "route": "/iptv/player",
+      "directFallback": true
+    }
+  ],
+  "headerLayouts": [
+    {
+      "width": 1024,
+      "overlap": false,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "overlap": false,
+      "overflow": false
+    },
+    {
+      "width": 1366,
+      "overlap": false,
+      "overflow": false
+    }
+  ],
+  "directFallback": true,
+  "previousPage": true,
+  "channelsHome": true,
+  "playerDetailFallback": true,
+  "livePlayerFallback": true,
+  "mobileTabs": [
+    {
+      "tab": "Categorias",
+      "back": true,
+      "home": true
+    },
+    {
+      "tab": "Canais",
+      "back": true,
+      "home": true
+    },
+    {
+      "tab": "Guia",
+      "back": true,
+      "home": true
+    }
+  ],
+  "mobileDirectFallback": true,
+  "shortsBack": true,
+  "synchronizedMobileRetest": {
+    "errors": [],
+    "responses": [
+      200,
+      200
+    ],
+    "homeLoaded": true,
+    "shortsBack": true
+  },
+  "mobileLandscape": {
+    "headerBottom": 48,
+    "playerTop": 48,
+    "overflow": false
+  }
+}

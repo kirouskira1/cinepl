@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, Home, LayoutGrid, Search, Tv } from 'lucide-react';
+import BackButton from './BackButton';
 
 const links = [
   { label: 'Início', path: '/', icon: Home },
@@ -18,8 +19,9 @@ export default function Navbar() {
     <>
       <nav className="cine-navbar fixed left-0 right-0 top-0 z-50 border-b-[0.5px] border-white/[0.06] bg-black">
         <div className="relative flex items-center justify-between px-4 py-1.5 sm:px-6 md:px-12">
-          <div className="flex items-center">
-            <Link to="/" className="flex h-[42px] w-[160px] shrink-0 items-center">
+          <div className="flex items-center gap-2">
+            {pathname !== '/' ? <BackButton compact /> : null}
+            <Link to="/" aria-label="Ir para o início" className={`flex h-[42px] shrink-0 items-center ${pathname === '/' ? 'w-[160px]' : 'w-[128px]'}`}>
               <img
                 src="/logo-cinepl-wide.png"
                 alt="CinePL"

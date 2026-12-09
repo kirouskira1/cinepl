@@ -1,6 +1,7 @@
 import { toggleVideoFullscreen, observeVideoFullscreen } from '../utils/fullscreen';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { useBackNavigation } from '../utils/useBackNavigation';
 import Hls from 'hls.js';
 import mpegts from 'mpegts.js';
 import { Activity, ArrowLeft, Loader2, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
@@ -8,7 +9,7 @@ import { api } from '../api/client';
 import PlaybackStats from '../components/PlaybackStats';
 import { useAuthStore } from '../store/auth';
 import type { EpgBriefProgram } from '../components/Carousels';
-import { getDeviceId, srtToVtt } from '../utils/content';
+import { getContentPath, getDeviceId, srtToVtt } from '../utils/content';
 import { saveContinueWatching, type ContinueKind } from '../utils/continueWatching';
 
 mpegts.LoggingControl.enableError = false;
@@ -115,10 +116,14 @@ async function sniffStreamKind(url: string, signal: AbortSignal): Promise<'hls' 
 
 export default function PlayerPage() {
   const location = useLocation();
-  const navigate = useNavigate();
   const state = (location.state as PlayerState | null) || {};
   const primaryUrl = state.videoUrl || state.channel?.stream_url || state.channel?.url || '';
   const isLiveChannel = Boolean(state.channel);
+  const goBack = useBackNavigation(
+    isLiveChannel ? '/channels' : state.contentId
+      ? getContentPath({ id: state.contentId, type: state.contentType })
+      : '/',
+  );
   const title = state.contentTitle || state.channel?.name || 'Reprodução';
   const subtitleLabel = state.episodeLabel || state.channel?.category || '';
   const profile = useAuthStore((s) => s.profile);
@@ -187,9 +192,9 @@ export default function PlayerPage() {
 
   useEffect(() => {
     if (!videoUrl) {
-      navigate(-1);
+      goBack();
     }
-  }, [videoUrl, navigate]);
+  }, [videoUrl, goBack]);
 
   useEffect(() => {
     const subs = state.subtitles || [];
@@ -514,7 +519,7 @@ export default function PlayerPage() {
         .post('/streaming/end', { device_id: getDeviceId(), session_id: state.sessionId })
         .catch(() => {});
     }
-    navigate(-1);
+    goBack();
   };
 
   const togglePlay = () => {
@@ -629,7 +634,7 @@ export default function PlayerPage() {
             onClick={handleClose}
             className="rounded-full bg-white px-5 py-2 text-xs font-bold text-black hover:bg-gray-200"
           >
-            Voltar aos canais
+            Voltar
           </button>
         </div>
       ) : null}

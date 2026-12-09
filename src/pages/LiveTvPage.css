@@ -116,3 +116,29 @@
 
 .cine-live-player:fullscreen .cine-live-player-title { padding-top: max(14px, env(safe-area-inset-top)); }
 .cine-live-player:fullscreen .cine-live-controls { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+
+.cine-live-navigation {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(48px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0;
+  border-bottom: 1px solid #ffffff14;
+  background: #0b0b0b;
+}
+.cine-live-home { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.cine-live-home:hover { background: #ffffff10; }
+.cine-live-shell { height: calc(100dvh - 48px - env(safe-area-inset-top)); }
+@media (max-width: 900px) {
+  .cine-live-navigation { position: sticky; top: 0; }
+  .cine-live-shell { height: auto; }
+  .cine-live-player { top: calc(48px + env(safe-area-inset-top)); }
+  .cine-live-mobile-tabs { top: calc(48px + env(safe-area-inset-top) + 56.25vw); }
+  .cine-live-list { height: calc(100dvh - 48px - env(safe-area-inset-top) - 100vw * 9 / 16 - 46px); }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .cine-live-player { top: 0; }
+  .cine-live-mobile-tabs { top: calc(48px + env(safe-area-inset-top)); }
+}

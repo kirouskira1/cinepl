@@ -40,3 +40,22 @@ O trailer do primeiro destaque usa o vídeo indicado pelo usuário. A API do You
 A abertura em retrato usa a imagem vertical enviada. Campos e seletores usam fonte mínima de 16 px em telas de toque para reduzir o zoom de foco do iOS. O layout usa text-size-adjust de 100%, mantém a largura da janela e respeita as áreas seguras. As capas não ampliam por hover em dispositivos de toque, e a ficha apresenta a cena inteira no mobile. O gesto de pinça continua disponível.
 
 No perfil emulado do iPhone 11 Pro no WebKit, navegar por capas, busca, canais, Minha Lista e catálogo manteve escala 1 e largura de 375 px em retrato. A rotação para 812×375 manteve escala 1. A reprodução real do trailer foi verificada no Chromium. Os relatórios estão em .verification/iphone11-update.json. Os testes físicos de instalação e interação no aparelho continuam fora do ambiente desta sessão.
+
+## Revisão da navegação
+
+Todas as famílias de telas internas foram verificadas. O cabeçalho comum oferece um botão Voltar nas páginas internas. Em Canais ao Vivo, uma barra própria mostra Voltar e Início em desktop e mobile, acima do player e das três abas. A disposição considera as áreas seguras e o espaço disponível para a lista de canais.
+
+| Família de telas | Retorno disponível |
+|---|---|
+| Catálogo, busca, Minha Lista e plataformas | Botão Voltar no cabeçalho e acesso ao início |
+| Fichas de filmes, séries, animes e links compartilhados | Botão Voltar no cabeçalho, inclusive em carregamento e erro |
+| Canais ao vivo | Voltar e Início permanentes nas abas Categorias, Canais e Guia |
+| Canais grátis, lista de Shorts e futebol | Cabeçalho comum com Voltar |
+| Liga, equipe e partida | Cabeçalho comum e retorno explícito para Futebol |
+| Detalhe de Shorts | Retorno existente para a lista de Shorts |
+| Player de filme ou série | Voltar preserva o encerramento da sessão e usa a ficha como destino quando falta histórico |
+| Player ao vivo | Voltar usa Canais como destino quando falta histórico |
+
+O retorno consulta o índice do histórico do BrowserRouter. No acesso direto sem uma entrada anterior do app, usa um destino interno definido. Abrir os aliases do player sem uma mídia também retorna ao início. A verificação em Chromium e WebKit está em .verification/navigation.json, com capturas dos canais em desktop e mobile.
+
+Na navegação rápida do teste mobile, o WebKit registrou avisos ao interromper requisições pendentes da Home. A contraprova aguardando o carregamento retornou HTTP 200 e nenhum aviso. Os resultados das duas execuções foram preservados no relatório de navegação.

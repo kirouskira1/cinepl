@@ -1,10 +1,11 @@
 import { useCatalogRevision } from '../utils/useCatalogRevision';
+import BackButton from '../components/BackButton';
 import { toggleVideoFullscreen, observeVideoFullscreen } from '../utils/fullscreen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Hls from 'hls.js';
 import mpegts from 'mpegts.js';
-import { Activity, ArrowLeft, ChevronDown, ChevronUp, Info, Loader2, Maximize, Minimize, Pause, Play, Search, Star, Tv, Volume2, VolumeX } from 'lucide-react';
+import { Activity, ChevronDown, ChevronUp, Home, Info, Loader2, Maximize, Minimize, Pause, Play, Search, Star, Tv, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../api/client';
 import PlaybackStats from '../components/PlaybackStats';
 import { LIVE_FAVORITES_KEY, readLiveFavorites } from '../utils/liveFavorites';
@@ -314,9 +315,13 @@ export default function LiveTvPage() {
 
   return (
     <div className="cine-live-page">
+      <nav className="cine-live-navigation" aria-label="Navegação dos canais">
+        <BackButton />
+        <Link to="/" className="cine-live-home"><Home size={18} aria-hidden="true" />Início</Link>
+      </nav>
       <div className={`cine-live-shell cine-live-tab-${mobileTab}`}>
         <aside className="cine-live-categories">
-          <Link className="cine-live-back" to="/" aria-label="Voltar ao CinePL"><ArrowLeft size={18} /><img src="/logo-cinepl-wide.png" alt="CinePL" /></Link>
+          <Link className="cine-live-back" to="/" aria-label="Ir para o início"><img src="/logo-cinepl-wide.png" alt="CinePL" /></Link>
           <h2>Categorias</h2>
           <div className="cine-live-categories-scroll">
             <button className={category === 'all' ? 'active' : ''} onClick={() => { setCategory('all'); setMobileTab('channels'); setScrollTop(0); }} type="button"><span className="cine-live-category-name">Todos os canais</span><span className="cine-live-category-count">{items.length}</span></button>
