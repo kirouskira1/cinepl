@@ -15,6 +15,8 @@ import {
   ShortsPage,
 } from './pages/SecondaryPages';
 
+const MIN_SPLASH_MS = 3500;
+
 function CuratedSession({ children }: { children: React.ReactNode }) {
   const setAuth = useAuthStore((state) => state.setAuth);
   const [ready, setReady] = useState(false);
@@ -23,6 +25,8 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let readyTimer: number | undefined;
+    const startedAt = Date.now();
     api.post<{
       token: string;
       user: User;
@@ -30,35 +34,36 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
     }>('/auth/guest')
       .then(({ data }) => {
         if (!active) return;
-        setAuth(data.user, data.token, data.profiles[0] ?? null);
-        setReady(true);
+        readyTimer = window.setTimeout(() => {
+          if (!active) return;
+          setAuth(data.user, data.token, data.profiles[0] ?? null);
+          setReady(true);
+        }, Math.max(0, MIN_SPLASH_MS - (Date.now() - startedAt)));
       })
       .catch(() => {
         if (active) setFailed(true);
       });
-    return () => { active = false; };
+    return () => { active = false; window.clearTimeout(readyTimer); };
   }, [attempt, setAuth]);
 
   if (!ready) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-6 py-12 text-center text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(20,159,218,0.18),transparent_55%)]" />
+      <div className="flex min-h-screen min-h-dvh flex-col items-center justify-center bg-black px-6 py-10 text-center text-white">
         <img
           src="/cinepl-splash.jpeg"
           alt="CinePL"
           loading="eager"
           decoding="async"
-          className="relative aspect-square max-h-[min(62vh,42rem)] w-[min(82vw,42rem)] rounded-2xl object-contain shadow-[0_24px_70px_rgba(20,159,218,0.16)]"
+          className="h-[min(62vh,42rem)] w-[min(88vw,42rem)] object-contain"
         />
-        <div className="relative mt-6 flex items-center gap-3 text-sm text-gray-300" aria-live="polite">
-          {!failed && <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-[#149fda]" />}
-          <span>{failed ? 'Não foi possível abrir o acervo curado.' : 'Abrindo o CinePL...'}</span>
-        </div>
+        <p className="mt-5 text-lg font-semibold tracking-wide text-white sm:text-xl" aria-live="polite">
+          {failed ? 'Não foi possível abrir o acervo curado.' : 'Sua sessão começa agora'}
+        </p>
         {failed ? (
           <button
             type="button"
             onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}
-            className="relative mt-5 rounded-lg bg-[#149fda] px-5 py-2.5 font-semibold text-white hover:bg-[#2aace3]"
+            className="mt-5 rounded-lg bg-[#149fda] px-5 py-2.5 font-semibold text-white hover:bg-[#2aace3]"
           >
             Tentar novamente
           </button>

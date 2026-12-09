@@ -255,6 +255,7 @@ export default function HeroCarousel({
   const poster = item.poster || content.poster || backdrop;
   const hasImage = poster || backdrop;
   const title = content.title || '';
+  const alignPosterTop = ['A Casa da Armadilha', '10DANCE', 'A Casa do Engano'].includes(title);
   const description = content.description || '';
   const genres = content.genres || [];
   const year = content.year;
@@ -293,13 +294,13 @@ export default function HeroCarousel({
           className="absolute inset-0"
         >
           {hasImage ? (
-            <picture>
+            <picture className="absolute inset-0 block h-full w-full">
               <source media="(max-width: 767px)" srcSet={poster} />
               <img
                 src={backdrop}
                 alt=""
                 aria-hidden="true"
-                className="h-full w-full scale-110 object-cover opacity-90 [filter:blur(40px)]"
+                className="block h-full w-full scale-110 object-cover opacity-90 [filter:blur(40px)]"
               />
             </picture>
           ) : null}
@@ -320,9 +321,9 @@ export default function HeroCarousel({
             className="relative h-full overflow-hidden rounded-[14px] border border-white/20 bg-surface-100 shadow-2xl shadow-black/40"
           >
             {hasImage ? (
-              <picture>
+              <picture className="absolute inset-0 block h-full w-full">
                 <source media="(max-width: 767px)" srcSet={poster} />
-                <img src={backdrop} alt={title} className="h-full w-full object-cover" />
+                <img src={backdrop} alt={title} className={`block h-full w-full object-cover ${alignPosterTop ? 'object-top md:object-center' : 'object-center'}`} />
               </picture>
             ) : null}
 
