@@ -31,6 +31,8 @@ test('Vercel adapter serves guest auth and curated catalog paths', async () => {
     const favorites = await fetch(`${base}/api/index?__cinepl_path=live-tv/catalog&ids=${second.id},${first.id}`);
     assert.equal(favorites.status, 200);
     assert.deepEqual((await favorites.json()).items.map((item: { id: number }) => item.id), [second.id, first.id]);
+
+    assert.equal(typeof payload.counts.futebol, 'number');
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));

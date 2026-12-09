@@ -6,6 +6,7 @@ import { Activity, ArrowLeft, ChevronDown, ChevronUp, Info, Loader2, Maximize, M
 import { api } from '../api/client';
 import PlaybackStats from '../components/PlaybackStats';
 import { LIVE_FAVORITES_KEY, readLiveFavorites } from '../utils/liveFavorites';
+import { footballChannelPriority, isFootballRelevantChannel } from '../utils/liveCategories';
 import './LiveTvPage.css';
 
 interface LiveChannel {
@@ -209,7 +210,7 @@ export default function LiveTvPage() {
   const [catalog, setCatalog] = useState<LiveCatalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [category, setCategory] = useState(params.get('favorites') === '1' ? 'favorites' : 'all');
+  const [category, setCategory] = useState(params.get('favorites') === '1' ? 'favorites' : params.get('category') || 'all');
   const [search, setSearch] = useState('');
   const [favorites, setFavorites] = useState<number[]>(readLiveFavorites);
   const [showAdult, setShowAdult] = useState(false);
@@ -271,18 +272,26 @@ export default function LiveTvPage() {
 
   const visible = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
-    return items.filter((channel) => {
+    const filtered = items.filter((channel) => {
       if (!showAdult && channel.categoryId === 'adulto') return false;
       if (category === 'favorites' && !favorites.includes(channel.id)) return false;
-      if (category !== 'all' && category !== 'favorites' && channel.categoryId !== category) return false;
+      if (category === 'futebol' && !isFootballRelevantChannel(channel.name, channel.categoryId)) return false;
+      if (category !== 'all' && category !== 'favorites' && category !== 'futebol' && channel.categoryId !== category) return false;
       return !term || channel.name.toLocaleLowerCase('pt-BR').includes(term) || String(channel.num) === term;
     });
+    return category === 'futebol'
+      ? filtered.sort((a, b) => footballChannelPriority(b.name, b.categoryId) - footballChannelPriority(a.name, a.categoryId))
+      : filtered;
   }, [items, showAdult, category, favorites, search]);
 
   const selectChannel = useCallback((channel: LiveChannel) => {
-    setParams(source === 'all' ? { ch: String(channel.id) } : { source, ch: String(channel.id) });
+    const nextParams: Record<string, string> = { ch: String(channel.id) };
+    if (source !== 'all') nextParams.source = source;
+    if (category === 'favorites') nextParams.favorites = '1';
+    else if (category !== 'all') nextParams.category = category;
+    setParams(nextParams);
     setMobileTab('channels');
-  }, [setParams, source]);
+  }, [setParams, source, category]);
 
   const stepChannel = (direction: number) => {
     if (!visible.length) return;

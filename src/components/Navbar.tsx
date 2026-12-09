@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, Home, LayoutGrid, Search, Tv } from 'lucide-react';
 
@@ -30,27 +29,24 @@ export default function Navbar() {
           </div>
 
           <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
+            <Link
+              to="/search"
+              aria-label="Buscar"
+              title="Buscar"
+              className="mr-1 flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-white/10"
+            >
+              <Search className="h-5 w-5 text-gray-300" />
+            </Link>
             {links.map(({ label, path }) => (
-              <Fragment key={path}>
-                <Link
-                  to={path}
-                  className={`rounded-full px-5 py-2 text-[15px] font-semibold transition-all duration-200 ${
-                    isActive(path) ? 'bg-white text-black' : 'bg-white/[0.12] text-white hover:bg-white/20'
-                  }`}
-                >
-                  {label}
-                </Link>
-                {path === '/' ? (
-                  <Link
-                    to="/search"
-                    aria-label="Buscar"
-                    title="Buscar"
-                    className="ml-1 flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-white/10"
-                  >
-                    <Search className="h-5 w-5 text-gray-300" />
-                  </Link>
-                ) : null}
-              </Fragment>
+              <Link
+                key={path}
+                to={path}
+                className={`rounded-full px-5 py-2 text-[15px] font-semibold transition-all duration-200 ${
+                  isActive(path) ? 'bg-white text-black' : 'bg-white/[0.12] text-white hover:bg-white/20'
+                }`}
+              >
+                {label}
+              </Link>
             ))}
           </div>
 

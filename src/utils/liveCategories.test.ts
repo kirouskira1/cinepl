@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyLiveChannel, sortCategoriesByOrder } from './liveCategories.ts';
+import { classifyLiveChannel, footballChannelPriority, isFootballRelevantChannel, sortCategoriesByOrder } from './liveCategories.ts';
 
 test('classifyLiveChannel separates sports, globo, streaming brands, 24h blocks, and networks cleanly', () => {
   assert.equal(classifyLiveChannel('TV Globo Sao Paulo (720p)', 'Undefined').id, 'globo');
@@ -54,4 +54,11 @@ test('sortCategoriesByOrder preserves consistent sidebar ordering', () => {
     ordered.map((c) => c.id),
     ['futebol', 'globo', 'lutas', 'telecine', 'hbo', 'cazetv']
   );
+});
+
+test('a categoria Futebol inclui transmissões e emissoras esportivas sem remover suas categorias', () => {
+  assert.equal(isFootballRelevantChannel('NOSSO FUTEBOL 01', 'futebol'), true);
+  assert.equal(isFootballRelevantChannel('ESPN 4 (Brazil)', 'espn'), true);
+  assert.equal(isFootballRelevantChannel('Paris Premiere', 'premiere'), false);
+  assert.ok(footballChannelPriority('13h00 | Time A x Time B', 'futebol') > footballChannelPriority('ESPN 4', 'espn'));
 });

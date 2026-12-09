@@ -48,25 +48,25 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen min-h-dvh flex-col items-center justify-center bg-black px-6 py-10 text-center text-white">
+      <div className="relative min-h-screen min-h-dvh overflow-hidden bg-black text-white">
         <img
           src="/cinepl-splash.jpeg"
-          alt="CinePL"
+          alt="CinePL. Sua sessão começa agora."
           loading="eager"
           decoding="async"
-          className="h-[min(62vh,42rem)] w-[min(88vw,42rem)] rounded-2xl object-contain"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <p className="mt-5 text-lg font-semibold tracking-wide text-white sm:text-xl" aria-live="polite">
-          {failed ? 'Não foi possível abrir o acervo curado.' : 'Sua sessão começa agora'}
-        </p>
         {failed ? (
-          <button
-            type="button"
-            onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}
-            className="mt-5 rounded-lg bg-[#149fda] px-5 py-2.5 font-semibold text-white hover:bg-[#2aace3]"
-          >
-            Tentar novamente
-          </button>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/75 px-6 text-center">
+            <p role="alert" className="text-lg font-semibold">Não foi possível abrir o acervo curado.</p>
+            <button
+              type="button"
+              onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}
+              className="rounded-lg bg-[#149fda] px-5 py-2.5 font-semibold text-white hover:bg-[#2aace3]"
+            >
+              Tentar novamente
+            </button>
+          </div>
         ) : null}
       </div>
     );

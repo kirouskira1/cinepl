@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { CuratedCatalogStore } from './lib/curatedCatalogs.ts';
 import { brEpgService } from './lib/epgService.ts';
-import { classifyLiveChannel, sortCategoriesByOrder } from './src/utils/liveCategories.ts';
+import { classifyLiveChannel, isFootballRelevantChannel, sortCategoriesByOrder } from './src/utils/liveCategories.ts';
 import {
   handleChannelLogoRequest,
   handleImageProxyRequest,
@@ -101,6 +101,10 @@ export async function createApp() {
         nextProgram: epg.next,
       };
     });
+    counts.futebol = items.filter((channel) => isFootballRelevantChannel(channel.name, channel.categoryId)).length;
+    if (counts.futebol > 0 && !categories.has('futebol')) {
+      categories.set('futebol', classifyLiveChannel('NOSSO FUTEBOL', 'Futebol'));
+    }
     res.json({
       items: limit ? items.slice(0, limit) : items,
       categories: sortCategoriesByOrder(Array.from(categories.values())),

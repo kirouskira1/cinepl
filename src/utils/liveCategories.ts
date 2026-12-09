@@ -287,3 +287,21 @@ export function sortCategoriesByOrder(cats: CategoryBucket[]): Category[] {
     .sort((a, b) => a.order - b.order)
     .map(({ id, name, adult }) => ({ id, name, adult }));
 }
+
+export function isFootballRelevantChannel(name: string, categoryId: string): boolean {
+  if (categoryId === 'futebol') return true;
+  return ['sportv', 'espn', 'premiere', 'bandsports', 'cazetv'].includes(categoryId) &&
+    /^(?:SporTV|SPORTV|ESPN|PREMIERE|CAZÉ|CAZE|Band Sports|PT:\s*SPORT TV)/i.test(name);
+}
+
+export function footballChannelPriority(name: string, categoryId: string): number {
+  if (/\b\d{1,2}h\d{2}\b.*\bx\b/i.test(name)) return 100;
+  if (/NOSSO FUTEBOL/i.test(name)) return 90;
+  const base = categoryId === 'futebol' ? 70
+    : categoryId === 'sportv' ? 50
+      : categoryId === 'premiere' ? 45
+        : categoryId === 'espn' ? 40
+          : 30;
+  return base + (/Brasil|Portuguese|GE TV|N Sports|GOAT/i.test(name) ? 5 : 0) -
+    (/French|Not 24\/7/i.test(name) ? 10 : 0);
+}

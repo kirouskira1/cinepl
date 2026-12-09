@@ -10,7 +10,6 @@ import {
   ContentCarousel,
   ContinueWatchingCarousel,
   type ContinueWatchingItem,
-  FootballHomeSection,
   type FreeChannelItem,
   FreeChannelsRow,
   type PlatformItem,
@@ -247,7 +246,6 @@ export default function HomePage() {
               <ContinueWatchingCarousel items={continueList} onRemove={removeContinueWatching} />
             ) : null}
             <PlatformsCarousel platforms={platforms} />
-            <FootballHomeSection />
             <FreeChannelsRow channels={freeChannels} title={showFavoriteChannels ? 'Canais Favoritos ao Vivo' : 'Canais Grátis'} favoritesOnly={showFavoriteChannels} />
 
             {sectionLabels.slice(0, 2).map(renderSection)}
