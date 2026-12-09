@@ -1,5 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CinePL">
-  <rect width="64" height="64" rx="15" fill="#080d18" />
-  <path d="M47 18a23 23 0 1 0 0 28" fill="none" stroke="#149fda" stroke-width="9" stroke-linecap="round" />
-  <path d="m27 22 19 10-19 10V22Z" fill="#fff" />
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1018 1018" width="512" height="512">
+  <defs>
+    <linearGradient id="pbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2D9DD9" />
+      <stop offset=".62" stop-color="#2A9AD6" />
+      <stop offset="1" stop-color="#1F82B8" />
+    </linearGradient>
+    <linearGradient id="pright" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2693CE" />
+      <stop offset=".35" stop-color="#2D9DD9" />
+      <stop offset="1" stop-color="#36A6E0" />
+    </linearGradient>
+    <linearGradient id="pstem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D7FB3" />
+      <stop offset=".28" stop-color="#2A9AD6" />
+      <stop offset="1" stop-color="#2A9AD6" />
+    </linearGradient>
+    <linearGradient id="pbowl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1D7FB3" />
+      <stop offset=".3" stop-color="#2A9AD6" />
+      <stop offset=".85" stop-color="#2A9AD6" />
+      <stop offset="1" stop-color="#2388C0" />
+    </linearGradient>
+    <linearGradient id="lstem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17A2D8" />
+      <stop offset=".62" stop-color="#17A0D6" />
+      <stop offset="1" stop-color="#0F7FAB" />
+    </linearGradient>
+    <linearGradient id="lfold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17A2D8" />
+      <stop offset="1" stop-color="#1A9FD3" />
+    </linearGradient>
+    <linearGradient id="lfoot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0C6E94" />
+      <stop offset=".18" stop-color="#138DBC" />
+      <stop offset=".6" stop-color="#17A2D8" />
+      <stop offset="1" stop-color="#17A2D8" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(-38.0,154.0)">
+    <polygon points="62,195 208,52 388,52 388,195" fill="url(#pbar)" />
+    <polygon points="388,52 535,192 535,325 388,462" fill="url(#pright)" />
+    <polygon points="62,195 208,195 208,555 62,658" fill="url(#pstem)" />
+    <polygon points="208,322 388,322 388,462 208,462" fill="url(#pbowl)" />
+    <polygon points="587,52 728,52 728,466 587,466" fill="url(#lstem)" />
+    <polygon points="587,466 728,466 728,605" fill="url(#lfold)" />
+    <polygon points="728,466 1032,466 930,605 728,605" fill="url(#lfoot)" />
+  </g>
 </svg>
