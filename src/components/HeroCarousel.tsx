@@ -33,6 +33,19 @@ export interface FeaturedItem {
 }
 
 const SAMPLE_DELAYS = [1000, 2500, 5000];
+const AUTO_ADVANCE_MS = 9000;
+const TRAILER_HOVER_MS = 5000;
+
+function getYoutubeId(value: string): string | null {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, '');
+    const id = host === 'youtu.be' ? url.pathname.slice(1) : host === 'youtube.com' ? url.searchParams.get('v') : null;
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
 
 function HeroVideoTrailer({
   src,
@@ -199,6 +212,16 @@ export default function HeroCarousel({
   );
   const [muted, setMuted] = useState(true);
   const [videoReady, setVideoReady] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [showTrailer, setShowTrailer] = useState(false);
+  const onNextRef = useRef(onNext);
+  onNextRef.current = onNext;
+
+  useEffect(() => {
+    if (items.length < 2 || hovered) return;
+    const timer = window.setTimeout(() => onNextRef.current(), AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [current, hovered, items.length]);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -212,10 +235,18 @@ export default function HeroCarousel({
   const videoSrc = item
     ? (isMobile ? item.video_url_mobile : item.video_url_web || item.video_url) || null
     : null;
+  const youtubeId = videoSrc ? getYoutubeId(videoSrc) : null;
+
+  useEffect(() => {
+    setShowTrailer(false);
+    if (!hovered || !videoSrc || isMobile) return;
+    const timer = window.setTimeout(() => setShowTrailer(true), TRAILER_HOVER_MS);
+    return () => window.clearTimeout(timer);
+  }, [current, hovered, isMobile, videoSrc]);
 
   useEffect(() => {
     setVideoReady(false);
-  }, [videoSrc, current]);
+  }, [videoSrc, current, showTrailer]);
 
   if (!item) return null;
 
@@ -247,7 +278,11 @@ export default function HeroCarousel({
   };
 
   return (
-    <div className="relative h-[620px] max-h-[900px] min-h-[560px] w-full overflow-hidden bg-black md:h-[82vh]">
+    <div
+      className="relative h-[620px] max-h-[900px] min-h-[560px] w-full overflow-hidden bg-black md:h-[82vh]"
+      onMouseEnter={() => { if (!isMobile) setHovered(true); }}
+      onMouseLeave={() => setHovered(false)}
+    >
       <AnimatePresence mode="wait">
         <motion.div
           key={current}
@@ -291,7 +326,17 @@ export default function HeroCarousel({
               </picture>
             ) : null}
 
-            {videoSrc ? (
+            {showTrailer && youtubeId ? (
+              <iframe
+                key={youtubeId}
+                src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${youtubeId}&rel=0`}
+                title={`Trailer de ${title}`}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                referrerPolicy="strict-origin-when-cross-origin"
+                onLoad={() => setVideoReady(true)}
+                className={`pointer-events-none absolute inset-0 h-full w-full scale-[1.32] border-0 transition-opacity duration-700 ${videoReady ? 'opacity-100' : 'opacity-0'}`}
+              />
+            ) : showTrailer && videoSrc ? (
               <HeroVideoTrailer
                 key={videoSrc}
                 src={videoSrc}
@@ -321,7 +366,7 @@ export default function HeroCarousel({
         }}
       />
 
-      {videoSrc && videoReady ? (
+      {videoSrc && !youtubeId && videoReady ? (
         <div className="pointer-events-none absolute inset-x-4 bottom-16 top-20 z-40 sm:inset-x-8 md:inset-x-16 md:bottom-20 md:top-24 lg:inset-x-24">
           <button
             type="button"

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, Home, LayoutGrid, Search, Tv } from 'lucide-react';
 
@@ -10,28 +9,14 @@ const links = [
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const isActive = (path: string) =>
     path === '/catalog' ? pathname.startsWith('/catalog') : pathname === path;
 
   return (
     <>
-      <nav
-        className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-black/95 shadow-lg shadow-black/20 backdrop-blur-xl'
-            : 'bg-gradient-to-b from-black/80 to-transparent'
-        }`}
-      >
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black">
         <div className="relative flex items-center justify-between px-4 py-3 sm:px-6 md:px-12">
           <div className="flex items-center">
             <Link to="/" className="flex h-[42px] w-[160px] shrink-0 items-center">

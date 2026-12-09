@@ -142,6 +142,7 @@ export interface CineplFeaturedItem {
   backdrop: string;
   poster: string;
   mini_logo?: string;
+  video_url_web?: string;
   content: {
     id: number;
     type: 'movie' | 'series' | 'anime';
@@ -174,6 +175,14 @@ const TOP_2026_MOVIES = [
   ['Hoppers'],
   ['The Mandalorian and Grogu'],
 ].map((aliases) => aliases.map(normalizeText));
+
+const HERO_TRAILERS = [
+  { title: 'A Casa da Armadilha', youtubeId: 'mZJYxUqXuCM' },
+  { title: '10DANCE', youtubeId: '4iZZGBMlFbc' },
+  { title: 'A Casa do Engano', youtubeId: 'nwtUswJKRs4' },
+  { title: '31 Minutos Natal Escaldante', youtubeId: 'dgh68nZf9uM' },
+  { title: 'A Casa Mágica da Gabby O Filme', youtubeId: 'usYZ2AqRveo' },
+];
 
 export interface CuratedSourceMeta {
   id: string;
@@ -1529,6 +1538,12 @@ export class CuratedCatalogStore {
   }
 
   getHomeFeaturedPayload(): { featured: CineplFeaturedItem[] } {
+    const trailerMatches = HERO_TRAILERS.flatMap(({ title, youtubeId }) => {
+      const detail = this.vods.find((item) => normalizeText(item.title) === normalizeText(title));
+      return detail && detail.has_real_poster && detail.backdrop && detail.videos?.length
+        ? [{ detail, youtubeId }]
+        : [];
+    });
     const ranked2026 = this.vods
       .filter((detail) =>
         detail.type === 'movie' &&
@@ -1545,21 +1560,25 @@ export class CuratedCatalogStore {
       .sort((a, b) => a.rank - b.rank)
       .map(({ detail }) => detail);
 
-    const candidates = [
+    const fallbackCandidates = [
       ...ranked2026,
       ...this.heroSeeds,
       ...this.matchDiscoverList('movie', 'trending'),
       ...this.vods.filter((detail) => detail.type === 'movie' && detail.has_real_poster),
     ];
+    const candidates = trailerMatches.length >= 3
+      ? trailerMatches
+      : fallbackCandidates.map((detail) => ({ detail, youtubeId: '' }));
     const seen = new Set<number>();
     const featured: CineplFeaturedItem[] = [];
-    for (const detail of candidates) {
+    for (const { detail, youtubeId } of candidates) {
       if (seen.has(detail.id) || !detail.has_real_poster || !detail.backdrop || !detail.videos?.length) continue;
       seen.add(detail.id);
       featured.push({
         id: detail.id,
         backdrop: detail.backdrop,
         poster: detail.poster,
+        ...(youtubeId ? { video_url_web: `https://www.youtube.com/watch?v=${youtubeId}` } : {}),
         content: {
           id: detail.id,
           type: detail.type,

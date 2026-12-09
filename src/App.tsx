@@ -41,13 +41,24 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-black px-4 text-center text-white">
-        <p>{failed ? 'Não foi possível abrir o acervo curado.' : 'Carregando acervo curado...'}</p>
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-6 py-12 text-center text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(20,159,218,0.18),transparent_55%)]" />
+        <img
+          src="/cinepl-splash.jpeg"
+          alt="CinePL"
+          loading="eager"
+          decoding="async"
+          className="relative aspect-square max-h-[min(62vh,42rem)] w-[min(82vw,42rem)] rounded-2xl object-contain shadow-[0_24px_70px_rgba(20,159,218,0.16)]"
+        />
+        <div className="relative mt-6 flex items-center gap-3 text-sm text-gray-300" aria-live="polite">
+          {!failed && <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-[#149fda]" />}
+          <span>{failed ? 'Não foi possível abrir o acervo curado.' : 'Abrindo o CinePL...'}</span>
+        </div>
         {failed ? (
           <button
             type="button"
             onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}
-            className="rounded-lg bg-white px-4 py-2 font-semibold text-black"
+            className="relative mt-5 rounded-lg bg-[#149fda] px-5 py-2.5 font-semibold text-white hover:bg-[#2aace3]"
           >
             Tentar novamente
           </button>

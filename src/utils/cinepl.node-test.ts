@@ -142,6 +142,7 @@ test('CuratedCatalogStore loads curated lists into CinePL channels and VOD detai
   assert.ok(feat.featured.length >= 3);
   assert.ok(feat.featured.every((f) => Boolean(f.content?.title && f.backdrop)));
   assert.ok(feat.featured.every((f) => Boolean(store.getVodById(f.id)?.videos?.length)));
+  assert.ok(feat.featured.every((f) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(f.video_url_web || '')));
 
   const vodQuery = store.queryVod({ type: 'series', page: 1, perPage: 10 });
   assert.ok(vodQuery.data.length > 0);
