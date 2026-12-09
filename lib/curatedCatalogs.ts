@@ -155,8 +155,7 @@ export interface CineplFeaturedItem {
   };
 }
 
-// Bilheteria mundial de lançamentos de 2026, consultada em 08/12/2026.
-// Só entram no hero títulos realmente presentes e reproduzíveis no acervo curado.
+// Preferência editorial para lançamentos de 2026; o hero também usa o acervo quando eles faltam.
 // Fonte: https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/released-in-2026
 const TOP_2026_MOVIES = [
   ['Spider-Man: Brand New Day', 'Homem-Aranha: Um Novo Dia'],
@@ -1530,7 +1529,7 @@ export class CuratedCatalogStore {
   }
 
   getHomeFeaturedPayload(): { featured: CineplFeaturedItem[] } {
-    const featured = this.vods
+    const ranked2026 = this.vods
       .filter((detail) =>
         detail.type === 'movie' &&
         Number(detail.year) === 2026 &&
@@ -1544,8 +1543,20 @@ export class CuratedCatalogStore {
       }))
       .filter(({ rank }) => rank >= 0)
       .sort((a, b) => a.rank - b.rank)
-      .slice(0, 8)
-      .map(({ detail }) => ({
+      .map(({ detail }) => detail);
+
+    const candidates = [
+      ...ranked2026,
+      ...this.heroSeeds,
+      ...this.matchDiscoverList('movie', 'trending'),
+      ...this.vods.filter((detail) => detail.type === 'movie' && detail.has_real_poster),
+    ];
+    const seen = new Set<number>();
+    const featured: CineplFeaturedItem[] = [];
+    for (const detail of candidates) {
+      if (seen.has(detail.id) || !detail.has_real_poster || !detail.backdrop || !detail.videos?.length) continue;
+      seen.add(detail.id);
+      featured.push({
         id: detail.id,
         backdrop: detail.backdrop,
         poster: detail.poster,
@@ -1560,7 +1571,9 @@ export class CuratedCatalogStore {
           rating_avg: detail.rating_avg,
           genres: detail.genres,
         },
-      }));
+      });
+      if (featured.length >= 8) break;
+    }
 
     return { featured };
   }

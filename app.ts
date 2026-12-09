@@ -72,10 +72,17 @@ export async function createApp() {
     }
 
     const { channels } = curatedStore.queryChannels({ source });
+    const requestedIds = typeof req.query.ids === 'string'
+      ? req.query.ids.split(',').slice(0, 80).map(Number).filter(Number.isSafeInteger)
+      : null;
+    const order = requestedIds ? new Map(requestedIds.map((id, index) => [id, index])) : null;
+    const selectedChannels = order
+      ? channels.filter((channel) => order.has(channel.id)).sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+      : channels;
     const categories = new Map<string, ReturnType<typeof classifyLiveChannel>>();
     const counts: Record<string, number> = {};
     const nowMs = Date.now();
-    const items = channels.map((channel, index) => {
+    const items = selectedChannels.map((channel, index) => {
       const bucket = classifyLiveChannel(channel.name, channel.category);
       const epg = brEpgService.getNowNext(channel.name, channel.epg_id, nowMs);
       categories.set(bucket.id, bucket);

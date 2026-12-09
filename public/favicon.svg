@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CinePL">
-  <rect width="64" height="64" rx="14" fill="#139fda" />
-  <path d="M14 17h20c11 0 17 6 17 16S45 49 34 49H24v-9h10c5 0 8-2 8-7s-3-7-8-7H24v23H14V17Z" fill="#fff" />
-  <path d="M51 17h-9v32h9V17Z" fill="#e7f7ff" />
+  <rect width="64" height="64" rx="15" fill="#080d18" />
+  <path d="M47 18a23 23 0 1 0 0 28" fill="none" stroke="#149fda" stroke-width="9" stroke-linecap="round" />
+  <path d="m27 22 19 10-19 10V22Z" fill="#fff" />
 </svg>

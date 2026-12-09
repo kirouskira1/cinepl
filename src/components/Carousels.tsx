@@ -340,7 +340,7 @@ export interface FreeChannelItem {
   next_program?: EpgBriefProgram;
 }
 
-export function FreeChannelsRow({ channels }: { channels: FreeChannelItem[] }) {
+export function FreeChannelsRow({ channels, title = 'Canais Grátis', favoritesOnly = false }: { channels: FreeChannelItem[]; title?: string; favoritesOnly?: boolean }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(true);
@@ -360,10 +360,10 @@ export function FreeChannelsRow({ channels }: { channels: FreeChannelItem[] }) {
       <div className="mb-3 flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-lg font-bold md:text-xl">
           <Tv className="h-5 w-5 text-brand-500 animate-pulse" />
-          Canais Grátis
+          {title}
         </h2>
         <Link
-          to="/channels"
+          to={favoritesOnly ? '/channels?favorites=1' : '/channels'}
           className="text-xs font-medium text-gray-400 transition-colors hover:text-white md:text-sm"
         >
           Ver todos →

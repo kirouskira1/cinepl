@@ -4,6 +4,7 @@ import Hls from 'hls.js';
 import mpegts from 'mpegts.js';
 import { ArrowLeft, ChevronDown, ChevronUp, Info, Loader2, Maximize, Minimize, Pause, Play, Search, Star, Tv, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../api/client';
+import { LIVE_FAVORITES_KEY, readLiveFavorites } from '../utils/liveFavorites';
 import './LiveTvPage.css';
 
 interface LiveChannel {
@@ -32,17 +33,6 @@ interface Program {
   description?: string;
   start: number;
   stop: number;
-}
-
-const FAVORITES_KEY = 'cinepl.live.favorites';
-
-function readFavorites(): number[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
-    return Array.isArray(parsed) ? parsed.filter((id): id is number => Number.isSafeInteger(id)) : [];
-  } catch {
-    return [];
-  }
 }
 
 function playerUrl(url: string): string {
@@ -215,9 +205,9 @@ export default function LiveTvPage() {
   const [catalog, setCatalog] = useState<LiveCatalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(params.get('favorites') === '1' ? 'favorites' : 'all');
   const [search, setSearch] = useState('');
-  const [favorites, setFavorites] = useState<number[]>(readFavorites);
+  const [favorites, setFavorites] = useState<number[]>(readLiveFavorites);
   const [showAdult, setShowAdult] = useState(false);
   const [program, setProgram] = useState<Program | null>(null);
   const [nextProgram, setNextProgram] = useState<Program | null>(null);
@@ -242,7 +232,7 @@ export default function LiveTvPage() {
     return () => { active = false; };
   }, [source]);
 
-  useEffect(() => { try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch { /* private mode */ } }, [favorites]);
+  useEffect(() => { try { localStorage.setItem(LIVE_FAVORITES_KEY, JSON.stringify(favorites)); } catch { /* private mode */ } }, [favorites]);
 
   const selectedId = Number(params.get('ch'));
   const items = catalog?.items || [];

@@ -139,8 +139,9 @@ test('CuratedCatalogStore loads curated lists into CinePL channels and VOD detai
   ];
   assert.equal(new Set(homeIds).size, homeIds.length);
   const feat = store.getHomeFeaturedPayload();
+  assert.ok(feat.featured.length >= 3);
   assert.ok(feat.featured.every((f) => Boolean(f.content?.title && f.backdrop)));
-  assert.ok(feat.featured.every((f) => f.content.type === 'movie' && Number(f.content.year) === 2026));
+  assert.ok(feat.featured.every((f) => Boolean(store.getVodById(f.id)?.videos?.length)));
 
   const vodQuery = store.queryVod({ type: 'series', page: 1, perPage: 10 });
   assert.ok(vodQuery.data.length > 0);

@@ -18,6 +18,7 @@ import {
   Top10Carousel,
 } from '../components/Carousels';
 import type { MediaItem } from '../components/HoverPreviewCard';
+import { readLiveFavorites } from '../utils/liveFavorites';
 
 interface HomeData {
   recently_added?: MediaItem[];
@@ -70,6 +71,7 @@ export default function HomePage() {
   const [top10, setTop10] = useState<Top10Data | null>(null);
   const [continueList, setContinueList] = useState<ContinueWatchingItem[]>([]);
   const [freeChannels, setFreeChannels] = useState<FreeChannelItem[]>([]);
+  const [showFavoriteChannels, setShowFavoriteChannels] = useState(false);
   const [platforms, setPlatforms] = useState<PlatformItem[]>([]);
   const [slideIdx, setSlideIdx] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -150,12 +152,24 @@ export default function HomePage() {
           });
       }
 
+      const favoriteIds = readLiveFavorites();
       api
-        .get('/live-tv/catalog', { params: { limit: 40 }, signal, timeout: 20000 })
-        .then(({ data }) => {
+        .get('/live-tv/catalog', {
+          params: favoriteIds.length ? { ids: favoriteIds.join(',') } : { limit: 40 },
+          signal,
+          timeout: 20000,
+        })
+        .then(async ({ data }) => {
           if (signal.aborted) return;
-          const list = Array.isArray(data?.items) ? data.items : [];
-          setFreeChannels(list.slice(0, 40).map((channel: { id: number; name: string; logo: string; streamUrl: string; sourceId: string }) => ({
+          let list = Array.isArray(data?.items) ? data.items : [];
+          const hasFavorites = favoriteIds.length > 0 && list.length > 0;
+          if (favoriteIds.length > 0 && list.length === 0) {
+            const fallback = await api.get('/live-tv/catalog', { params: { limit: 40 }, signal, timeout: 20000 });
+            list = Array.isArray(fallback.data?.items) ? fallback.data.items : [];
+          }
+          if (signal.aborted) return;
+          setShowFavoriteChannels(hasFavorites);
+          setFreeChannels(list.slice(0, 40).map((channel: { id: number; name: string; logo: string; streamUrl: string; sourceId: string; currentProgram?: { title: string; start: number; stop: number } }) => ({
             id: channel.id,
             name: channel.name,
             mini_logo: channel.logo,
@@ -163,10 +177,14 @@ export default function HomePage() {
             stream_url: channel.streamUrl,
             source_id: channel.sourceId,
             is_active: true,
+            current_program: channel.currentProgram,
           })));
         })
         .catch(() => {
-          if (!signal.aborted) setFreeChannels([]);
+          if (!signal.aborted) {
+            setShowFavoriteChannels(false);
+            setFreeChannels([]);
+          }
         });
 
       api
@@ -212,6 +230,26 @@ export default function HomePage() {
     ['shorts', 'Shorts'],
   ];
 
+  const renderSection = ([key, label]: [keyof HomeData, string]) => {
+    const items = homeData?.[key] as MediaItem[] | undefined;
+    if (!items?.length) return null;
+    if (key === 'shorts') {
+      return (
+        <ContentCarousel
+          key={key}
+          title={label}
+          items={items.map((item) => ({ ...item, type: 'short' }))}
+          titleExtra={
+            <Link to="/shorts" className="flex items-center gap-1 text-sm font-medium text-brand-400 transition-colors hover:text-brand-300">
+              Ver todos <ChevronRight className="h-4 w-4" />
+            </Link>
+          }
+        />
+      );
+    }
+    return <ContentCarousel key={key} title={label} items={items} />;
+  };
+
   return (
     <div className="min-h-screen bg-black">
       <Navbar />
@@ -245,33 +283,9 @@ export default function HomePage() {
             ) : null}
             <PlatformsCarousel platforms={platforms} />
             <FootballHomeSection />
-            <FreeChannelsRow channels={freeChannels} />
+            <FreeChannelsRow channels={freeChannels} title={showFavoriteChannels ? 'Canais Favoritos ao Vivo' : 'Canais Grátis'} favoritesOnly={showFavoriteChannels} />
 
-            {homeData &&
-              sectionLabels.map(([key, label]) => {
-                const items = homeData[key] as MediaItem[] | undefined;
-                if (!items || items.length === 0) return null;
-                if (key === 'shorts') {
-                  const mapped = items.map((i) => ({ ...i, type: 'short' }));
-                  return (
-                    <ContentCarousel
-                      key={key}
-                      title={label}
-                      items={mapped}
-                      titleExtra={
-                        <Link
-                          to="/shorts"
-                          className="flex items-center gap-1 text-sm font-medium text-brand-400 transition-colors hover:text-brand-300"
-                        >
-                          Ver todos
-                          <ChevronRight className="h-4 w-4" />
-                        </Link>
-                      }
-                    />
-                  );
-                }
-                return <ContentCarousel key={key} title={label} items={items} />;
-              })}
+            {sectionLabels.slice(0, 2).map(renderSection)}
 
             {top10?.movies && top10.movies.length > 0 ? (
               <Top10Carousel title="Top 10 Filmes" items={top10.movies} />
@@ -279,6 +293,8 @@ export default function HomePage() {
             {top10?.series && top10.series.length > 0 ? (
               <Top10Carousel title="Top 10 Séries" items={top10.series} />
             ) : null}
+
+            {sectionLabels.slice(2).map(renderSection)}
 
             {homeData?.custom_sections?.map((sec, i) => (
               <ContentCarousel key={sec.id || sec.slug || i} title={sec.title} items={sec.items || []} />
