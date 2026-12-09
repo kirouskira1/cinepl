@@ -1,0 +1,8 @@
+{
+  "name": "CinePL — Streaming",
+  "description": "Plataforma de streaming CinePL com filmes, séries, animes, esportes ao vivo e canais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
