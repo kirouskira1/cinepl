@@ -121,3 +121,21 @@ video:fullscreen { width: 100%; height: 100%; object-fit: contain; background: #
 @media (max-width: 400px) {
   .cine-vod-player > .absolute { padding-left: 12px; padding-right: 12px; }
 }
+
+/* Keep the layout at the device width while preserving user pinch zoom. */
+html {
+  width: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body, #root { width: 100%; min-width: 0; }
+a, button { touch-action: manipulation; }
+.cine-navbar { padding-top: env(safe-area-inset-top); }
+@media (hover: none) and (pointer: coarse) {
+  #root input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), #root select, #root textarea { font-size: 16px; }
+  .group\/card, .group\/card:hover, .group\/card img, .group\/card:hover img { transform: none; scale: 1; }
+}
+
+@media (max-width: 767px) {
+  .cine-hero-frame { top: calc(68px + env(safe-area-inset-top)); }
+}

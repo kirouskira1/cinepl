@@ -1,0 +1,74 @@
+{
+  "errors": [],
+  "routes": [
+    {
+      "path": "/movies/9833253",
+      "width": 375,
+      "layout": 375,
+      "scroll": 375,
+      "scale": 1
+    },
+    {
+      "path": "/search",
+      "width": 375,
+      "layout": 375,
+      "scroll": 375,
+      "scale": 1
+    },
+    {
+      "path": "/channels",
+      "width": 375,
+      "layout": 375,
+      "scroll": 375,
+      "scale": 1
+    },
+    {
+      "path": "/my-list",
+      "width": 375,
+      "layout": 375,
+      "scroll": 375,
+      "scale": 1
+    },
+    {
+      "path": "/catalog/series",
+      "width": 375,
+      "layout": 375,
+      "scroll": 375,
+      "scale": 1
+    }
+  ],
+  "splash": {
+    "src": "http://localhost:3000/cinepl-splash-mobile.jpeg",
+    "fit": "cover",
+    "viewport": [
+      375,
+      812
+    ]
+  },
+  "heldWhilePlaying": true,
+  "afterScroll": {
+    "destroyed": true,
+    "frames": 0
+  },
+  "resumedAfterScroll": true,
+  "detail": {
+    "fit": "contain",
+    "width": 375,
+    "height": 210.9375
+  },
+  "searchFont": "16px",
+  "channelFont": "16px",
+  "channelSelectFont": "16px",
+  "landscape": {
+    "path": "/catalog/movies",
+    "width": 812,
+    "layout": 812,
+    "scroll": 812,
+    "scale": 1
+  },
+  "trailerUrl": "https://www.youtube-nocookie.com/embed/44FQc8r_8QE?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=44FQc8r_8QE&rel=0&origin=http%3A%2F%2Flocalhost%3A3000&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Flocalhost%3A3000%2F&aoriginsup=1&vf=6",
+  "realPlaying": {
+    "paused": false,
+    "muted": true
+  }
+}

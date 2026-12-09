@@ -91,7 +91,7 @@ export function SearchPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="px-6 pb-24 pt-24 md:px-12">
+      <div className="px-6 pb-24 pt-[calc(6rem+env(safe-area-inset-top))] md:px-12">
         <div className="mx-auto mb-8 max-w-2xl">
           <form
             onSubmit={(e) => {
@@ -300,7 +300,7 @@ export function MyListPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="px-6 pb-24 pt-20 md:px-12">
+      <div className="px-6 pb-24 pt-[calc(5rem+env(safe-area-inset-top))] md:px-12">
         <div className="mb-6">
           <h1 className="mb-1 text-2xl font-bold">Minha Lista</h1>
           <p className="text-sm text-gray-500">

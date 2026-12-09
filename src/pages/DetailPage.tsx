@@ -480,17 +480,17 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
   const genreNames = (item.genres || []).map((g) => (typeof g === 'string' ? g : g.name));
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="relative min-h-screen bg-black">
       <Navbar />
-      <div className="fixed inset-0 z-0">
+      <div className="absolute inset-x-0 top-[calc(55px+env(safe-area-inset-top))] z-0 aspect-video md:fixed md:inset-0 md:aspect-auto">
         {item.backdrop ? (
-          <img src={item.backdrop} alt={item.title} className="h-full w-full object-cover" />
+          <img src={item.backdrop} alt={item.title} className="h-full w-full object-contain md:object-cover" />
         ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
       </div>
 
-      <div className="relative z-10 min-h-screen pt-[38vh]">
+      <div className="relative z-10 min-h-screen pt-[calc(55px+env(safe-area-inset-top)+56.25vw)] md:pt-[38vh]">
         <div className="bg-gradient-to-b from-transparent via-black/80 to-black">
           <div className="max-w-6xl px-6 pb-10 md:px-16">
             {item.logo ? (

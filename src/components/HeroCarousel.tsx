@@ -212,14 +212,11 @@ export default function HeroCarousel({
   );
   const [muted, setMuted] = useState(true);
   const [videoReady, setVideoReady] = useState(false);
+  const [trailerFailed, setTrailerFailed] = useState(false);
+  const [trailerInView, setTrailerInView] = useState(() => window.scrollY <= 32);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const onNextRef = useRef(onNext);
   onNextRef.current = onNext;
-
-  useEffect(() => {
-    if (items.length < 2) return;
-    const timer = window.setTimeout(() => onNextRef.current(), AUTO_ADVANCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [current, items.length]);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -234,11 +231,34 @@ export default function HeroCarousel({
     ? (isMobile ? item.video_url_mobile || item.video_url_web || item.video_url : item.video_url_web || item.video_url) || null
     : null;
   const youtubeId = videoSrc ? getYoutubeId(videoSrc) : null;
+  const trailerActive = Boolean(videoSrc && trailerInView && pageVisible && !trailerFailed);
+
+  useEffect(() => {
+    const update = () => {
+      setTrailerInView(window.scrollY <= 32);
+      setPageVisible(!document.hidden);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (items.length < 2 || trailerActive || !pageVisible) return;
+    const timer = window.setTimeout(() => onNextRef.current(), AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [current, items.length, trailerActive, pageVisible]);
+
 
   useEffect(() => {
     setVideoReady(false);
+    setTrailerFailed(false);
     setMuted(true);
-  }, [videoSrc, current]);
+  }, [videoSrc, current, trailerInView, pageVisible]);
 
   if (!item) return null;
 
@@ -300,7 +320,7 @@ export default function HeroCarousel({
       <div className="absolute inset-0 bg-black/35" />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/30" />
 
-      <div className="absolute inset-x-4 bottom-16 top-20 z-10 sm:inset-x-8 md:inset-x-16 md:bottom-20 md:top-24 lg:inset-x-24">
+      <div className="cine-hero-frame absolute inset-x-4 bottom-16 top-20 z-10 sm:inset-x-8 md:inset-x-16 md:bottom-20 md:top-24 lg:inset-x-24">
         <AnimatePresence mode="wait">
           <motion.div
             key={`frame-${current}`}
@@ -317,7 +337,7 @@ export default function HeroCarousel({
               </picture>
             ) : null}
 
-            {youtubeId ? (
+            {trailerActive && youtubeId ? (
               <HeroYoutubeTrailer
                 key={youtubeId}
                 videoId={youtubeId}
@@ -325,9 +345,9 @@ export default function HeroCarousel({
                 muted={muted}
                 ready={videoReady}
                 onPlaying={() => setVideoReady(true)}
-                onError={() => setVideoReady(false)}
+                onError={() => { setVideoReady(false); setTrailerFailed(true); }}
               />
-            ) : videoSrc ? (
+            ) : trailerActive && videoSrc ? (
               <HeroVideoTrailer
                 key={videoSrc}
                 src={videoSrc}
@@ -335,7 +355,7 @@ export default function HeroCarousel({
                 ready={videoReady}
                 onCanPlay={handleCanPlay}
                 onReady={() => setVideoReady(true)}
-                onError={() => setVideoReady(false)}
+                onError={() => { setVideoReady(false); setTrailerFailed(true); }}
               />
             ) : null}
 
@@ -348,6 +368,7 @@ export default function HeroCarousel({
       {/* Mobile swipe layer */}
       <motion.div
         className="absolute inset-0 z-20 md:hidden"
+        style={{ touchAction: 'pan-y pinch-zoom' }}
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.15}
@@ -357,8 +378,8 @@ export default function HeroCarousel({
         }}
       />
 
-      {videoSrc ? (
-        <div className="pointer-events-none absolute inset-x-4 bottom-16 top-20 z-40 sm:inset-x-8 md:inset-x-16 md:bottom-20 md:top-24 lg:inset-x-24">
+      {trailerActive ? (
+        <div className="cine-hero-frame pointer-events-none absolute inset-x-4 bottom-16 top-20 z-40 sm:inset-x-8 md:inset-x-16 md:bottom-20 md:top-24 lg:inset-x-24">
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}

@@ -1642,7 +1642,7 @@ export class CuratedCatalogStore {
     ];
     const candidates = editorialTitles.flatMap((aliases) => {
       const detail = this.vods.find((item) => aliases.some((title) => normalizeText(item.title) === normalizeText(title)));
-      return detail ? [{ detail, youtubeId: normalizeText(detail.title) === normalizeText('Devoradores de Estrelas') ? '8tIwN7wUPgc' : '' }] : [];
+      return detail ? [{ detail, youtubeId: normalizeText(detail.title) === normalizeText('Devoradores de Estrelas') ? '44FQc8r_8QE' : '' }] : [];
     });
     const seen = new Set<number>();
     const featured: CineplFeaturedItem[] = [];

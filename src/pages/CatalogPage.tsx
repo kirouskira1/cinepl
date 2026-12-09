@@ -120,7 +120,7 @@ export function CatalogPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="pb-24 pt-20 md:pb-16">
+      <div className="pb-24 pt-[calc(5rem+env(safe-area-inset-top))] md:pb-16">
         <div className="mb-6 px-6 md:px-12">
           <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto">
             {CATALOG_TABS.map((tab) => (
@@ -343,7 +343,7 @@ export function PlatformPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="px-6 pb-24 pt-24 md:px-12">
+      <div className="px-6 pb-24 pt-[calc(6rem+env(safe-area-inset-top))] md:px-12">
         {platform?.logo ? (
           <img src={platform.logo} alt={platform.name} className="mb-6 h-14 rounded-lg object-contain" />
         ) : (

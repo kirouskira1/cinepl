@@ -23,7 +23,7 @@ function FootballShell({ children }: { children: React.ReactNode }) {
         className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.16),transparent_65%)]"
       />
       <Navbar />
-      <main className="relative mx-auto w-full max-w-7xl px-6 pb-24 pt-24 md:px-12 md:pb-16">
+      <main className="relative mx-auto w-full max-w-7xl px-6 pb-24 pt-[calc(6rem+env(safe-area-inset-top))] md:px-12 md:pb-16">
         {children}
       </main>
     </div>

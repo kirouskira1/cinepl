@@ -7,7 +7,7 @@ As mudanças incluem correções de identidade, apresentação, navegação, rec
 | Identidade de obras | Aliases explícitos identificam variantes confirmadas. A busca e a paginação exibem uma entrada por identidade. Os detalhes continuam resolvendo os dois IDs antigos e reúnem episódios e opções de mídia. |
 | Favoritos e progresso | A leitura reconhece aliases e conserva o ID salvo. A seleção de episódios considera IDs legados e a conclusão de uma obra remove também o progresso associado ao alias. |
 | Metadados | Capas locais corrigem o reaproveitamento de imagens nos casos citados. A Dona e A Dona do Pedaço mantêm seus episódios individuais. |
-| Hero e rankings | Seleção editorial ordenada, avanço a cada quatro segundos, trailer oficial dublado com início sem som e controle de volume, série com destino próprio e números com largura reservada. Links anunciam posição e título. |
+| Hero e rankings | Seleção editorial ordenada, avanço a cada quatro segundos nas capas estáticas, pausa durante o trailer e retorno à capa ao rolar para baixo, com início sem som e controle de volume, série com destino próprio e números com largura reservada. Links anunciam posição e título. |
 | Mobile | Seleção de Favoritos muda filtro e aba. A abertura preenche a tela com recorte centralizado por um mínimo de 1,5 segundo. Players usam altura dinâmica e áreas seguras. |
 | Recuperação de rede | Fontes bem-sucedidas são preservadas e falhas podem ser repetidas após 30 segundos. O endpoint de estado não expõe URLs de reprodução. Home e Canais atualizam quando novas fontes chegam. |
 | Reprodução | Tela cheia compartilhada, estado derivado de eventos reais e alternativa nativa de vídeo. A proteção do proxy preserva Range, HLS e cancelamento. |
@@ -31,6 +31,12 @@ A capa de A Dona veio dos metadados de Soy tu dueña no TVmaze. As capas de 30 D
 
 [TVmaze — Soy tu dueña](https://www.tvmaze.com/shows/89420/soy-tu-duena), [Omelete — 30 Dias de Noite](https://www.omelete.com.br/filmes/ficha/30-dias-de-noite), [Omelete — 2035 Dimensão Proibida](https://www.omelete.com.br/filmes/ficha/2035-dimensao-proibida).
 
-O trailer do primeiro destaque é o trailer final dublado publicado pela Sony Pictures Brasil. A API do YouTube controla o som sem recarregar o vídeo. O teste do embed real confirmou reprodução sem som e ativação do áudio pelo botão.
+O trailer do primeiro destaque usa o vídeo indicado pelo usuário. A API do YouTube controla o som sem recarregar o vídeo. O teste do embed real confirmou reprodução sem som e ativação do áudio pelo botão.
 
-[Trailer oficial](https://www.youtube.com/watch?v=8tIwN7wUPgc).
+[Trailer selecionado](https://www.youtube.com/watch?v=44FQc8r_8QE).
+
+## Ajustes para iPhone 11 Pro
+
+A abertura em retrato usa a imagem vertical enviada. Campos e seletores usam fonte mínima de 16 px em telas de toque para reduzir o zoom de foco do iOS. O layout usa text-size-adjust de 100%, mantém a largura da janela e respeita as áreas seguras. As capas não ampliam por hover em dispositivos de toque, e a ficha apresenta a cena inteira no mobile. O gesto de pinça continua disponível.
+
+No perfil emulado do iPhone 11 Pro no WebKit, navegar por capas, busca, canais, Minha Lista e catálogo manteve escala 1 e largura de 375 px em retrato. A rotação para 812×375 manteve escala 1. A reprodução real do trailer foi verificada no Chromium. Os relatórios estão em .verification/iphone11-update.json. Os testes físicos de instalação e interação no aparelho continuam fora do ambiente desta sessão.

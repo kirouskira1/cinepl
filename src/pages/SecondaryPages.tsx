@@ -133,7 +133,7 @@ function LiveChannelsView({ mode }: { mode: 'live' | 'free' }) {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 md:px-12">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-[calc(6rem+env(safe-area-inset-top))] sm:px-6 md:px-12">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {mode === 'live' ? (
@@ -587,7 +587,7 @@ export function ShortsPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="mx-auto max-w-7xl px-6 pb-24 pt-24 md:px-12">
+      <div className="mx-auto max-w-7xl px-6 pb-24 pt-[calc(6rem+env(safe-area-inset-top))] md:px-12">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Shorts</h1>

@@ -5,8 +5,8 @@
 - [x] Exibir Devoradores de Estrelas, Obsessão, Sterling Point, Backrooms Um Não-Lugar e Como Roubar um Banco nessa ordem.
 - [x] Abrir Sterling Point como série, com seus episódios.
 - [x] Manter a versão HD de Como Roubar um Banco, conforme aprovação.
-- [x] Iniciar o trailer oficial dublado de Devoradores de Estrelas automaticamente sem som, com botão de volume no canto inferior direito. Os outros destaques usam a imagem estática.
-- [x] Avançar o hero a cada quatro segundos e usar a imagem fornecida de Backrooms com enquadramento completo.
+- [x] Iniciar o trailer de Devoradores de Estrelas selecionado pelo usuário automaticamente sem som, com botão de volume no canto inferior direito. Os outros destaques usam a imagem estática.
+- [x] Segurar o card enquanto o trailer carrega e toca. Ao rolar para baixo, interromper o vídeo, voltar à capa e retomar o avanço a cada quatro segundos. Usar a imagem fornecida de Backrooms com enquadramento completo.
 - [x] Reduzir a altura e a borda visual do cabeçalho.
 
 ## Tarefa 2 — Top 10 Filmes e Séries
@@ -27,6 +27,7 @@
 - [x] Reduzir o mínimo de 2,5 para 1,5 segundo.
 - [x] Preencher a abertura em tela inteira com object-cover e recorte centralizado nas bordas, conforme ajuste solicitado.
 - [x] Manter recuperação de erro e limitar a espera da requisição de sessão a 12 segundos.
+- [x] Usar a imagem vertical enviada na abertura mobile em retrato.
 
 ## Tarefa 5 — Duplicatas e capas
 
@@ -44,6 +45,8 @@
 - [x] Excluir API, mídia e requisições Range do cache. Manter ativação padrão do novo worker, que aguarda a liberação dos clientes anteriores.
 - [x] Conferir manifesto, worker controlador e navegação offline no navegador local.
 - [x] Conferir proporções de 320×568 até 2560×1080, retrato e paisagem. Ajustar altura dinâmica e áreas seguras dos players.
+- [x] Ajustar campos para 16 px em dispositivos de toque, desativar ampliações decorativas das capas por toque e tratar áreas seguras do PWA. A ficha mobile apresenta o backdrop em 16:9 sem recortar a cena.
+- [x] Verificar a navegação por toque no perfil WebKit do iPhone 11 Pro. As páginas verificadas mantiveram escala 1 em retrato e paisagem.
 
 ## Tarefa 7 — Tela cheia
 

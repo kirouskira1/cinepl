@@ -19,6 +19,7 @@ interface YoutubeApi {
       onReady: (event: { target: YoutubePlayer }) => void;
       onStateChange: (event: { data: number }) => void;
       onError: () => void;
+      onAutoplayBlocked: () => void;
     };
   }) => YoutubePlayer;
 }
@@ -92,6 +93,7 @@ export default function HeroYoutubeTrailer({ videoId, title, muted, ready, onPla
           },
           onStateChange: ({ data }) => { if (!disposed && data === 1) callbacks.current.onPlaying(); },
           onError: () => { if (!disposed) callbacks.current.onError(); },
+          onAutoplayBlocked: () => { if (!disposed) callbacks.current.onError(); },
         },
       });
       const iframe = player.current.getIframe();

@@ -51,13 +51,16 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
   if (!ready) {
     return (
       <div className="relative min-h-screen min-h-dvh overflow-hidden bg-black text-white">
-        <img
-          src="/cinepl-splash.jpeg"
-          alt="CinePL. Sua sessão começa agora."
-          loading="eager"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
+        <picture className="absolute inset-0 block h-full w-full">
+          <source media="(max-width: 767px) and (orientation: portrait)" srcSet="/cinepl-splash-mobile.jpeg" />
+          <img
+            src="/cinepl-splash.jpeg"
+            alt="CinePL. Sua sessão começa agora."
+            loading="eager"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </picture>
         {failed ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/75 px-6 text-center">
             <p role="alert" className="text-lg font-semibold">Não foi possível abrir o acervo curado.</p>
