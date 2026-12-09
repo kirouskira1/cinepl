@@ -1642,18 +1642,19 @@ export class CuratedCatalogStore {
     ];
     const candidates = editorialTitles.flatMap((aliases) => {
       const detail = this.vods.find((item) => aliases.some((title) => normalizeText(item.title) === normalizeText(title)));
-      return detail ? [{ detail, youtubeId: '' }] : [];
+      return detail ? [{ detail, youtubeId: normalizeText(detail.title) === normalizeText('Devoradores de Estrelas') ? '8tIwN7wUPgc' : '' }] : [];
     });
     const seen = new Set<number>();
     const featured: CineplFeaturedItem[] = [];
     for (const { detail, youtubeId } of candidates) {
       if (seen.has(detail.id) || !detail.has_real_poster || !detail.backdrop || (detail.type === 'movie' && !detail.videos?.length)) continue;
       seen.add(detail.id);
+      const heroBackdrop = normalizeText(detail.title).startsWith('backrooms') ? '/backrooms-hero.webp' : detail.backdrop;
       featured.push({
         id: detail.id,
-        backdrop: detail.backdrop,
-        poster: detail.poster,
-        ...(youtubeId ? { video_url_web: `https://www.youtube.com/watch?v=${youtubeId}` } : {}),
+        backdrop: heroBackdrop,
+        poster: heroBackdrop === '/backrooms-hero.webp' ? heroBackdrop : detail.poster,
+        ...(youtubeId ? { video_url_web: `https://www.youtube.com/watch?v=${youtubeId}`, video_url_mobile: `https://www.youtube.com/watch?v=${youtubeId}` } : {}),
         content: {
           id: detail.id,
           type: detail.type,

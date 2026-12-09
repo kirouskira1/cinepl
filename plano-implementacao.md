@@ -5,7 +5,9 @@
 - [x] Exibir Devoradores de Estrelas, Obsessão, Sterling Point, Backrooms Um Não-Lugar e Como Roubar um Banco nessa ordem.
 - [x] Abrir Sterling Point como série, com seus episódios.
 - [x] Manter a versão HD de Como Roubar um Banco, conforme aprovação.
-- [x] Usar o banner estático quando não houver trailer verificado para o destaque.
+- [x] Iniciar o trailer oficial dublado de Devoradores de Estrelas automaticamente sem som, com botão de volume no canto inferior direito. Os outros destaques usam a imagem estática.
+- [x] Avançar o hero a cada quatro segundos e usar a imagem fornecida de Backrooms com enquadramento completo.
+- [x] Reduzir a altura e a borda visual do cabeçalho.
 
 ## Tarefa 2 — Top 10 Filmes e Séries
 
@@ -23,7 +25,7 @@
 ## Tarefa 4 — Tela de abertura
 
 - [x] Reduzir o mínimo de 2,5 para 1,5 segundo.
-- [x] Centralizar a imagem inteira com object-contain.
+- [x] Preencher a abertura em tela inteira com object-cover e recorte centralizado nas bordas, conforme ajuste solicitado.
 - [x] Manter recuperação de erro e limitar a espera da requisição de sessão a 12 segundos.
 
 ## Tarefa 5 — Duplicatas e capas

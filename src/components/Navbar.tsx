@@ -16,8 +16,8 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black">
-        <div className="relative flex items-center justify-between px-4 py-3 sm:px-6 md:px-12">
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b-[0.5px] border-white/[0.06] bg-black">
+        <div className="relative flex items-center justify-between px-4 py-1.5 sm:px-6 md:px-12">
           <div className="flex items-center">
             <Link to="/" className="flex h-[42px] w-[160px] shrink-0 items-center">
               <img

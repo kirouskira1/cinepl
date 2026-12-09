@@ -7,8 +7,8 @@ As mudanças incluem correções de identidade, apresentação, navegação, rec
 | Identidade de obras | Aliases explícitos identificam variantes confirmadas. A busca e a paginação exibem uma entrada por identidade. Os detalhes continuam resolvendo os dois IDs antigos e reúnem episódios e opções de mídia. |
 | Favoritos e progresso | A leitura reconhece aliases e conserva o ID salvo. A seleção de episódios considera IDs legados e a conclusão de uma obra remove também o progresso associado ao alias. |
 | Metadados | Capas locais corrigem o reaproveitamento de imagens nos casos citados. A Dona e A Dona do Pedaço mantêm seus episódios individuais. |
-| Hero e rankings | Seleção editorial ordenada, série com destino próprio e números com largura reservada. Links anunciam posição e título. |
-| Mobile | Seleção de Favoritos muda filtro e aba. A abertura mostra a arte inteira por um mínimo de 1,5 segundo. Players usam altura dinâmica e áreas seguras. |
+| Hero e rankings | Seleção editorial ordenada, avanço a cada quatro segundos, trailer oficial dublado com início sem som e controle de volume, série com destino próprio e números com largura reservada. Links anunciam posição e título. |
+| Mobile | Seleção de Favoritos muda filtro e aba. A abertura preenche a tela com recorte centralizado por um mínimo de 1,5 segundo. Players usam altura dinâmica e áreas seguras. |
 | Recuperação de rede | Fontes bem-sucedidas são preservadas e falhas podem ser repetidas após 30 segundos. O endpoint de estado não expõe URLs de reprodução. Home e Canais atualizam quando novas fontes chegam. |
 | Reprodução | Tela cheia compartilhada, estado derivado de eventos reais e alternativa nativa de vídeo. A proteção do proxy preserva Range, HLS e cancelamento. |
 | PWA | Manifesto, ícones, worker em produção e página offline. A ativação segue o ciclo padrão do service worker para respeitar clientes em uso. |
@@ -30,3 +30,7 @@ Instalação via HTTPS em Android e iPhone físicos, apresentação nativa de m�
 A capa de A Dona veio dos metadados de Soy tu dueña no TVmaze. As capas de 30 Dias de Noite e 2035 vieram das fichas do Omelete. Os arquivos são servidos localmente para conservar a correção quando o catálogo remoto repetir a arte equivocada.
 
 [TVmaze — Soy tu dueña](https://www.tvmaze.com/shows/89420/soy-tu-duena), [Omelete — 30 Dias de Noite](https://www.omelete.com.br/filmes/ficha/30-dias-de-noite), [Omelete — 2035 Dimensão Proibida](https://www.omelete.com.br/filmes/ficha/2035-dimensao-proibida).
+
+O trailer do primeiro destaque é o trailer final dublado publicado pela Sony Pictures Brasil. A API do YouTube controla o som sem recarregar o vídeo. O teste do embed real confirmou reprodução sem som e ativação do áudio pelo botão.
+
+[Trailer oficial](https://www.youtube.com/watch?v=8tIwN7wUPgc).

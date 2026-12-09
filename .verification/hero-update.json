@@ -1,0 +1,33 @@
+{
+  "errors": [],
+  "splash": "cover",
+  "sound": {
+    "muted": false,
+    "plays": 2
+  },
+  "header": {
+    "height": 55,
+    "border": "1px"
+  },
+  "advanceMs": 4700,
+  "backrooms": {
+    "src": "/backrooms-hero.webp",
+    "fit": "contain"
+  },
+  "mobile": {
+    "autoplay": {
+      "muted": true,
+      "plays": 1
+    },
+    "overflow": false
+  },
+  "realEmbed": {
+    "src": "https://www.youtube-nocookie.com/embed/8tIwN7wUPgc?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=8tIwN7wUPgc&rel=0&origin=http%3A%2F%2Flocalhost%3A3000&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Flocalhost%3A3000%2F&aoriginsup=1&vf=6",
+    "playback": {
+      "muted": true,
+      "paused": false,
+      "ready": 4
+    },
+    "soundEnabled": true
+  }
+}

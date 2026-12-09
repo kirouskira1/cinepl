@@ -4,6 +4,7 @@ import { api } from './api/client';
 import { type Profile, type User, useAuthStore } from './store/auth';
 import { applyBrandTheme, DEFAULT_BRAND_COLOR } from './utils/theme';
 import HomePage from './pages/HomePage';
+import { preloadYoutubeApi } from './components/HeroYoutubeTrailer';
 import DetailPage from './pages/DetailPage';
 import { CatalogPage, PlatformPage } from './pages/CatalogPage';
 import { MyListPage, SearchPage } from './pages/SearchMyListPages';
@@ -25,6 +26,7 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    if (window.location.pathname === '/') void preloadYoutubeApi().catch(() => {});
     let readyTimer: number | undefined;
     const startedAt = Date.now();
     api.post<{
@@ -54,7 +56,7 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
           alt="CinePL. Sua sessão começa agora."
           loading="eager"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-contain object-center"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
         {failed ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/75 px-6 text-center">
