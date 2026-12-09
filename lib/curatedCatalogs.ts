@@ -176,6 +176,8 @@ const TOP_2026_MOVIES = [
   ['The Mandalorian and Grogu'],
 ].map((aliases) => aliases.map(normalizeText));
 
+const MOBTV_2026_TITLES = new Set(['Devoradores de Estrelas', 'Como Roubar um Banco'].map(normalizeText));
+
 const HERO_TRAILERS = [
   { title: 'A Casa da Armadilha', youtubeId: 'mZJYxUqXuCM' },
   { title: '10DANCE', youtubeId: '4iZZGBMlFbc' },
@@ -423,6 +425,7 @@ export function cleanDisplayTitle(raw: string): string {
       .replace(/>\s*\((?:19|20)\d{2}\).*$/i, '')
       .replace(/\bTRAILER(?:\s+EM\s+BREVE)?\b/gi, '')
       .replace(/\[(?:L|D|HDR|4K|FHD|HD|SD|LEG|DUB|CAM)\]/gi, '')
+      .replace(/\[(?:Lançamento|Lancamento)\]/gi, '')
       .replace(/\s+/g, ' ')
       .trim() || raw
   );
@@ -653,6 +656,7 @@ export class CuratedCatalogStore {
     const rawName = String(rec.t || '').trim();
     if (!rawName) return null;
     const displayTitle = cleanDisplayTitle(rawName);
+    const known2026Release = MOBTV_2026_TITLES.has(normalizeText(displayTitle));
     const canonBase = getCanonicalVodBase(kind, displayTitle);
     const isAnime = /anime|crunchyroll|anima[cç][aã]o/i.test(genreLabel);
     const resolvedType: 'movie' | 'series' | 'anime' = isAnime && kind === 'series' ? 'anime' : kind;
@@ -670,7 +674,8 @@ export class CuratedCatalogStore {
 
     const existing = this.vodByCanon.get(canonBase);
     if (existing) {
-      if (!existing.has_real_poster && hasRealPoster) {
+      if (known2026Release) existing.year = 2026;
+      if (hasRealPoster && (!existing.has_real_poster || existing.poster.includes('L89LBAz.png'))) {
         existing.poster = poster;
         existing.backdrop = backdrop;
         existing.backdrop_titled = backdrop;
@@ -720,7 +725,7 @@ export class CuratedCatalogStore {
       backdrop,
       backdrop_titled: backdrop,
       logo: '',
-      year: inferYear(rawName),
+      year: known2026Release ? 2026 : inferYear(rawName),
       duration: kind === 'movie' ? 110 : 45,
       rating_avg: rating,
       genres: [genreLabel],
@@ -1158,6 +1163,12 @@ export class CuratedCatalogStore {
     this.remotePromise = (async () => {
       await this.ensureLoaded();
 
+      // The public MobTV index contains more categories than the original home rails.
+      const catalogIndexPromise = this.fetchMobtvJson<{
+        movies?: Array<{ slug: string; label: string }>;
+        series?: Array<{ slug: string; label: string }>;
+      }>('catalog.json');
+
       // Fetch CapivaraTV's exact remote M3U presets + full MobTV categories concurrently
       const m3uTasks = [...REMOTE_M3U_PRESETS]
         .sort((a, b) => a.priority - b.priority)
@@ -1176,19 +1187,26 @@ export class CuratedCatalogStore {
           }
         });
 
-      const mobtvMovieTasks = MOBTV_MOVIE_SLUGS.map(async (cat) => {
+      const catalogIndex = await catalogIndexPromise;
+      const validCategory = (cat: { slug: string; label: string }) => /^[a-z0-9-]+$/.test(cat.slug) && Boolean(cat.label);
+      const indexedMovies = catalogIndex?.movies?.filter(validCategory);
+      const indexedSeries = catalogIndex?.series?.filter(validCategory);
+      const movieCategories = indexedMovies?.length ? indexedMovies : MOBTV_MOVIE_SLUGS;
+      const seriesCategories = indexedSeries?.length ? indexedSeries : MOBTV_SERIES_SLUGS;
+
+      const mobtvMovieTasks = movieCategories.map(async (cat) => {
         const rows = await this.fetchMobtvJson<MobtvVodRawItem[]>(`movies/${cat.slug}.json`);
         if (!Array.isArray(rows)) return;
-        for (const row of rows.slice(0, 120)) {
+        for (const row of rows) {
           this.ingestMobtvVodRecord(row, 'movie', cat.label, cat.slug);
         }
       });
 
-      const mobtvSeriesTasks = MOBTV_SERIES_SLUGS.map(async (cat) => {
+      const mobtvSeriesTasks = seriesCategories.map(async (cat) => {
         const rows = await this.fetchMobtvJson<MobtvVodRawItem[]>(`series/${cat.slug}.json`);
         if (!Array.isArray(rows)) return;
         this.mobtvSeriesSlugCache.set(cat.slug, rows);
-        for (const row of rows.slice(0, 100)) {
+        for (const row of rows) {
           this.ingestMobtvVodRecord(row, 'series', cat.label, cat.slug);
         }
       });

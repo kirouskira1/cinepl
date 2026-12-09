@@ -20,13 +20,17 @@ import {
   parseProxyTargetUrl,
   rewriteM3u8Manifest,
 } from '../../lib/proxyPolicy';
-import { CuratedCatalogStore, parseM3uText } from '../../lib/curatedCatalogs';
+import { cleanDisplayTitle, CuratedCatalogStore, parseM3uText } from '../../lib/curatedCatalogs';
 import { parseEpgXmlLite } from '../../lib/epgService';
 import path from 'node:path';
 
 test('hexToRgb parses 3-digit and 6-digit hex colors accurately', () => {
   assert.deepEqual(hexToRgb(DEFAULT_BRAND_COLOR), [37, 83, 235]);
   assert.deepEqual(hexToRgb('#fff'), [255, 255, 255]);
+});
+
+test('títulos de lançamentos mantêm o nome estável entre categorias', () => {
+  assert.equal(cleanDisplayTitle('Devoradores de Estrelas [Lançamento]'), 'Devoradores de Estrelas');
 });
 
 test('generateBrandScale returns all 11 Tailwind shade stops', () => {

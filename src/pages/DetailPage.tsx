@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Check,
@@ -18,6 +18,7 @@ import Navbar from '../components/Navbar';
 import { ContentCarousel } from '../components/Carousels';
 import type { MediaItem } from '../components/HoverPreviewCard';
 import { isCuratedFavorite, toggleCuratedFavorite } from '../utils/curatedFavorites';
+import { getContinueWatching } from '../utils/continueWatching';
 import { formatRuntime, getAgeRatingColor, getDeviceId, getDeviceName, isDirectHttpUrl } from '../utils/content';
 
 interface SubtitleSource {
@@ -159,6 +160,7 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
   } | null>(null);
   const [resolvingPlay, setResolvingPlay] = useState(false);
   const [playError, setPlayError] = useState('');
+  const autoResumeKey = useRef('');
 
   useEffect(() => {
     setLoading(true);
@@ -274,6 +276,8 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
     fallbackSubtitles: SubtitleSource[] = [],
   ) => {
     if (!item) return;
+    const savedProgress = profile?.id ? getContinueWatching(profile.id, resolvedKind, item.id) : undefined;
+    const resumePosition = savedProgress && savedProgress.episodeId === episodeId ? savedProgress.progress : 0;
     setResolvingPlay(true);
     setPlayError('');
     try {
@@ -312,13 +316,15 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
         state: {
           videoUrl: resolvedUrl,
           sessionId: data.session_id,
-          resumePosition: data.resume_position || 0,
+          resumePosition: resumePosition || data.resume_position || 0,
           video: data.video || video,
           subtitles,
           availableVideos: allVideos,
           selectedVideoId: video.id,
           contentTitle: item.title,
           contentLogo: item.logo,
+          contentPoster: item.poster,
+          contentBackdrop: item.backdrop,
           contentDescription: item.description || item.synopsis,
           contentType: resolvedKind,
           contentId: item.id,
@@ -339,6 +345,9 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
             selectedVideoId: video.id,
             contentTitle: item.title,
             contentLogo: item.logo,
+            contentPoster: item.poster,
+            contentBackdrop: item.backdrop,
+            resumePosition,
             contentType: resolvedKind,
             contentId: item.id,
             episodeId,
@@ -429,6 +438,17 @@ export default function DetailPage({ kind }: { kind: 'movie' | 'series' | 'anime
       setResolvingPlay(false);
     }
   };
+
+  useEffect(() => {
+    if (!(location.state as { continueWatching?: boolean } | null)?.continueWatching || !item) return;
+    const key = `${resolvedKind}:${item.id}`;
+    if (autoResumeKey.current === key) return;
+    autoResumeKey.current = key;
+    const saved = profile?.id ? getContinueWatching(profile.id, resolvedKind, item.id) : undefined;
+    const season = item.seasons?.find((candidate) => candidate.episodes?.some((episode) => episode.id === saved?.episodeId));
+    const episode = season?.episodes?.find((candidate) => candidate.id === saved?.episodeId);
+    void handlePlayMain(episode, season?.number);
+  }, [item, location.state, profile?.id, resolvedKind]);
 
   if (loading) return <DetailSkeleton />;
 

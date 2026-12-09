@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Hls from 'hls.js';
 import mpegts from 'mpegts.js';
-import { ArrowLeft, ChevronDown, ChevronUp, Info, Loader2, Maximize, Minimize, Pause, Play, Search, Star, Tv, Volume2, VolumeX } from 'lucide-react';
+import { Activity, ArrowLeft, ChevronDown, ChevronUp, Info, Loader2, Maximize, Minimize, Pause, Play, Search, Star, Tv, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../api/client';
+import PlaybackStats from '../components/PlaybackStats';
 import { LIVE_FAVORITES_KEY, readLiveFavorites } from '../utils/liveFavorites';
 import './LiveTvPage.css';
 
@@ -71,6 +72,7 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
   const [volume, setVolume] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [showStats, setShowStats] = useState(false);
 
   const candidates = useMemo(() => {
     if (!channel) return [];
@@ -155,8 +157,8 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
   const showControls = useCallback(() => {
     setControlsVisible(true);
     window.clearTimeout(controlsTimerRef.current);
-    if (playing) controlsTimerRef.current = window.setTimeout(() => setControlsVisible(false), 3200);
-  }, [playing]);
+    if (playing && !showStats) controlsTimerRef.current = window.setTimeout(() => setControlsVisible(false), 3200);
+  }, [playing, showStats]);
 
   useEffect(() => {
     showControls();
@@ -180,12 +182,13 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
   };
 
   return (
-    <div ref={containerRef} className={`cine-live-player ${controlsVisible ? '' : 'controls-hidden'}`} onMouseMove={showControls} onTouchStart={showControls} onMouseLeave={() => { if (playing) setControlsVisible(false); }}>
+    <div ref={containerRef} className={`cine-live-player ${controlsVisible ? '' : 'controls-hidden'}`} onMouseMove={showControls} onTouchStart={showControls} onMouseLeave={() => { if (playing && !showStats) setControlsVisible(false); }}>
       <video ref={videoRef} playsInline onClick={togglePlay} />
       {channel && <div className="cine-live-player-title"><strong>{channel.name}</strong><span>{program ? `${program.title} · ${formatTime(program.start)}–${formatTime(program.stop)}` : 'Ao vivo'}</span></div>}
       {!channel && <div className="cine-live-player-message">Selecione um canal para assistir</div>}
       {buffering && !error && <div className="cine-live-player-message"><Loader2 className="animate-spin" size={32} /></div>}
       {error && <div className="cine-live-player-message"><span>{error}</span><button onClick={() => { setCandidateIndex(0); setRetryCount((count) => count + 1); setError(''); }} type="button">Tentar novamente</button></div>}
+      <PlaybackStats videoRef={videoRef} visible={showStats} mode={streamKind(candidates[candidateIndex] || '')} status={error ? 'Erro' : buffering ? 'Carregando' : playing ? 'Reproduzindo' : 'Pausado'} live proxied={(candidates[candidateIndex] || '').includes('/api/proxy-stream')} />
       <div className="cine-live-controls">
         <button type="button" onClick={togglePlay} aria-label={playing ? 'Pausar' : 'Reproduzir'}>{playing ? <Pause /> : <Play />}</button>
         <button type="button" onClick={onPrevious} aria-label="Canal anterior"><ChevronUp /></button>
@@ -193,6 +196,7 @@ function LivePlayer({ channel, onPrevious, onNext, program }: {
         <button type="button" onClick={toggleMute} aria-label={muted ? 'Ativar som' : 'Silenciar'}>{muted ? <VolumeX /> : <Volume2 />}</button>
         <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={muted ? 0 : volume} onChange={(event) => { const value = Number(event.target.value); if (videoRef.current) { videoRef.current.volume = value; videoRef.current.muted = value === 0; } setVolume(value); setMuted(value === 0); }} />
         <span className="cine-live-badge">● AO VIVO</span>
+        <button type="button" onClick={() => setShowStats((value) => !value)} aria-label="Estatísticas" title="Estatísticas" aria-pressed={showStats}><Activity /></button>
         <button type="button" onClick={toggleFullscreen} aria-label="Tela cheia" className="cine-live-fullscreen">{fullscreen ? <Minimize /> : <Maximize />}</button>
       </div>
     </div>

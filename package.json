@@ -8,7 +8,7 @@
     "build": "vite build",
     "start": "tsx server.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/utils/cinepl.node-test.ts src/utils/curatedFavorites.test.ts src/utils/liveCategories.test.ts src/utils/vercelApi.node-test.ts"
+    "test": "tsx --test src/utils/cinepl.node-test.ts src/utils/continueWatching.test.ts src/utils/curatedFavorites.test.ts src/utils/liveCategories.test.ts src/utils/vercelApi.node-test.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

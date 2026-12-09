@@ -467,10 +467,9 @@ export interface ContinueWatchingItem {
   type: 'movie' | 'series' | 'anime';
   progress: number;
   duration: number;
+  episodeLabel?: string;
   episode?: { number?: number; title?: string; season_number?: number } | null;
   seasonNumber?: number;
-  _cwId: number;
-  _cwType: string;
 }
 
 export function ContinueWatchingCarousel({
@@ -531,18 +530,19 @@ export function ContinueWatchingCarousel({
           {items.map((item) => {
             const pct = item.duration > 0 ? Math.round((item.progress / item.duration) * 100) : 0;
             const remaining = Math.max(1, Math.ceil(Math.max(0, item.duration - item.progress) / 60));
-            const subtitle =
-              item.type !== 'movie' && item.episode?.number
+            const subtitle = item.type !== 'movie' && item.episodeLabel
+              ? `${item.episodeLabel} · ${remaining}min restantes`
+              : item.type !== 'movie' && item.episode?.number
                 ? `T${item.seasonNumber || 1} · Ep. ${item.episode.number}`
                 : `${remaining}min restantes`;
 
             return (
               <div
-                key={`${item._cwId}-${item.id}`}
+                key={`${item.type}-${item.id}`}
                 className="group/card relative w-[260px] shrink-0 sm:w-[300px] md:w-[340px]"
               >
                 <div
-                  onClick={() => navigate(getContentPath(item))}
+                  onClick={() => navigate(getContentPath(item), { state: { continueWatching: true } })}
                   className="relative aspect-video cursor-pointer overflow-hidden rounded-lg bg-surface-100 shadow-lg shadow-black/25"
                 >
                   <img

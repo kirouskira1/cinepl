@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Hls from 'hls.js';
 import mpegts from 'mpegts.js';
-import { ArrowLeft, Loader2, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Activity, ArrowLeft, Loader2, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../api/client';
+import PlaybackStats from '../components/PlaybackStats';
 import { useAuthStore } from '../store/auth';
 import type { EpgBriefProgram } from '../components/Carousels';
 import { getDeviceId, srtToVtt } from '../utils/content';
+import { saveContinueWatching, type ContinueKind } from '../utils/continueWatching';
 
 mpegts.LoggingControl.enableError = false;
 mpegts.LoggingControl.enableWarn = false;
@@ -33,6 +35,8 @@ interface PlayerState {
   availableVideos?: PlayerVideoCandidate[];
   contentTitle?: string;
   contentLogo?: string;
+  contentPoster?: string;
+  contentBackdrop?: string;
   contentType?: string;
   contentId?: number;
   episodeId?: number;
@@ -151,6 +155,7 @@ export default function PlayerPage() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   const [error, setError] = useState('');
   const [vttTracks, setVttTracks] = useState<Array<{ label: string; lang: string; src: string }>>([]);
 
@@ -475,22 +480,32 @@ export default function PlayerPage() {
 
   useEffect(() => {
     if (!state.contentId || !profile?.id) return;
-    const interval = setInterval(() => {
+    const persistProgress = () => {
       const el = videoRef.current;
-      if (!el || el.paused) return;
-      api
-        .post('/continue-watching', {
-          profile_id: profile.id,
-          content_type: state.contentType,
-          content_id: state.contentId,
-          episode_id: state.episodeId,
-          progress: Math.floor(el.currentTime),
-          duration: Math.floor(el.duration || 0),
-        })
-        .catch(() => {});
+      const type = state.contentType as ContinueKind;
+      if (!el || !['movie', 'series', 'anime'].includes(type)) return;
+      saveContinueWatching(profile.id, {
+        id: state.contentId!,
+        type,
+        title,
+        poster: state.contentPoster,
+        backdrop: state.contentBackdrop,
+        episodeId: state.episodeId,
+        episodeLabel: state.episodeLabel,
+        progress: el.currentTime,
+        duration: el.duration,
+      });
+    };
+    const interval = window.setInterval(() => {
+      if (videoRef.current && !videoRef.current.paused) persistProgress();
     }, 15000);
-    return () => clearInterval(interval);
-  }, [state.contentId, state.contentType, state.episodeId, profile?.id]);
+    window.addEventListener('pagehide', persistProgress);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('pagehide', persistProgress);
+      persistProgress();
+    };
+  }, [state.contentId, state.contentType, state.contentPoster, state.contentBackdrop, state.episodeId, state.episodeLabel, profile?.id, title]);
 
   const handleClose = () => {
     if (state.sessionId) {
@@ -558,7 +573,10 @@ export default function PlayerPage() {
           ) : null}
           {fallbackNotice ? <p className="text-[11px] text-brand-300">{fallbackNotice}</p> : null}
         </div>
-        <div className="flex w-20 justify-end">
+        <div className="flex min-w-20 items-center justify-end gap-2">
+          <button type="button" onClick={() => setShowStats((value) => !value)} aria-label="Estatísticas" title="Estatísticas" aria-pressed={showStats} className="grid size-10 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/15">
+            <Activity className="size-5" />
+          </button>
           {isLiveChannel ? (
             <span className="flex items-center gap-1 rounded-md bg-red-600/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
@@ -567,6 +585,8 @@ export default function PlayerPage() {
           ) : null}
         </div>
       </div>
+
+      <PlaybackStats videoRef={videoRef} visible={showStats} mode={classifyPlayMode(videoUrl, isLiveChannel)} status={error ? 'Erro' : buffering ? 'Carregando' : playing ? 'Reproduzindo' : 'Pausado'} live={isLiveChannel} proxied={videoUrl.includes('/api/proxy-stream')} />
 
       <video
         ref={videoRef}

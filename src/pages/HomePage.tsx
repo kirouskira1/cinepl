@@ -19,6 +19,7 @@ import {
 } from '../components/Carousels';
 import type { MediaItem } from '../components/HoverPreviewCard';
 import { readLiveFavorites } from '../utils/liveFavorites';
+import { CONTINUE_WATCHING_CHANGED_EVENT, readContinueWatching, removeContinueWatching as removeSavedProgress } from '../utils/continueWatching';
 
 interface HomeData {
   recently_added?: MediaItem[];
@@ -35,35 +36,6 @@ interface Top10Data {
   series?: MediaItem[];
 }
 
-function mapContinueWatching(raw: Record<string, unknown>): ContinueWatchingItem | null {
-  const watchable = (raw.watchable as Record<string, unknown>) || raw;
-  if (!watchable) return null;
-  const wType = String(raw.watchable_type || '');
-  const type: 'movie' | 'series' | 'anime' =
-    (raw.content_type as 'movie' | 'series' | 'anime') ||
-    (wType.includes('Movie') ? 'movie' : wType.includes('Anime') ? 'anime' : 'series');
-  const ep = (raw.episode as Record<string, unknown>) || null;
-  return {
-    id: Number(watchable.id ?? raw.content_id ?? raw.watchable_id),
-    title: String(watchable.title ?? raw.title ?? ''),
-    poster: watchable.poster as string | undefined,
-    backdrop: (watchable.backdrop || raw.backdrop || raw.backdrop_titled) as string | undefined,
-    type,
-    progress: Number(raw.progress || 0),
-    duration: Number(raw.duration || 0),
-    episode: ep
-      ? {
-          number: ep.number as number | undefined,
-          title: ep.title as string | undefined,
-          season_number: (ep.season_number ?? raw.season_number) as number | undefined,
-        }
-      : null,
-    seasonNumber: (raw.season_number ?? ep?.season_number) as number | undefined,
-    _cwId: Number(raw.id),
-    _cwType: type,
-  };
-}
-
 export default function HomePage() {
   const profile = useAuthStore((s) => s.profile);
   const [featured, setFeatured] = useState<FeaturedItem[]>([]);
@@ -77,6 +49,16 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!profile?.id) return;
+    const refresh = () => {
+      setContinueList(readContinueWatching(profile.id));
+    };
+    refresh();
+    window.addEventListener(CONTINUE_WATCHING_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(CONTINUE_WATCHING_CHANGED_EVENT, refresh);
+  }, [profile?.id]);
+
+  useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -84,7 +66,7 @@ export default function HomePage() {
       setLoading(true);
       setHomeData(null);
       setTop10(null);
-      setContinueList([]);
+      setContinueList(profile?.id ? readContinueWatching(profile.id) : []);
 
       const params: Record<string, string | number> = {
         device: 'web',
@@ -139,19 +121,6 @@ export default function HomePage() {
           if (!signal.aborted) setTop10({});
         });
 
-      if (profile?.id) {
-        api
-          .get(`/profiles/${profile.id}/continue-watching`, { signal, timeout: 12000 })
-          .then(({ data }) => {
-            if (signal.aborted) return;
-            const list = Array.isArray(data) ? data : data?.data || [];
-            setContinueList(list.map(mapContinueWatching).filter(Boolean) as ContinueWatchingItem[]);
-          })
-          .catch(() => {
-            if (!signal.aborted) setContinueList([]);
-          });
-      }
-
       const favoriteIds = readLiveFavorites();
       api
         .get('/live-tv/catalog', {
@@ -201,14 +170,10 @@ export default function HomePage() {
     return () => controller.abort();
   }, [profile]);
 
-  const removeContinueWatching = async (item: ContinueWatchingItem) => {
+  const removeContinueWatching = (item: ContinueWatchingItem) => {
     if (!profile?.id) return;
-    setContinueList((prev) => prev.filter((i) => i._cwId !== item._cwId));
-    try {
-      await api.delete(`/profiles/${profile.id}/continue-watching/${item._cwType}/${item.id}`);
-    } catch {
-      // ignore
-    }
+    setContinueList((prev) => prev.filter((i) => i.id !== item.id || i.type !== item.type));
+    removeSavedProgress(profile.id, item.type, item.id);
   };
 
   const stepSlide = (dir: 'prev' | 'next') => {

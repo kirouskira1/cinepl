@@ -15,7 +15,7 @@ import {
   ShortsPage,
 } from './pages/SecondaryPages';
 
-const MIN_SPLASH_MS = 3500;
+const MIN_SPLASH_MS = 2500;
 
 function CuratedSession({ children }: { children: React.ReactNode }) {
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -54,7 +54,7 @@ function CuratedSession({ children }: { children: React.ReactNode }) {
           alt="CinePL"
           loading="eager"
           decoding="async"
-          className="h-[min(62vh,42rem)] w-[min(88vw,42rem)] object-contain"
+          className="h-[min(62vh,42rem)] w-[min(88vw,42rem)] rounded-2xl object-contain"
         />
         <p className="mt-5 text-lg font-semibold tracking-wide text-white sm:text-xl" aria-live="polite">
           {failed ? 'Não foi possível abrir o acervo curado.' : 'Sua sessão começa agora'}

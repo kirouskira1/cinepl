@@ -60,6 +60,12 @@
 .cine-live-controls input { width: 90px; margin: 0 8px 0 2px; accent-color: var(--live-blue); }
 .cine-live-fullscreen { margin-left: auto; }
 .cine-live-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 3px 9px; border-radius: 6px; background: var(--live-blue); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .05em; white-space: nowrap; }
+@media (max-width: 600px) {
+  .cine-live-controls { gap: 2px; padding-right: 6px; padding-left: 6px; }
+  .cine-live-controls button { width: 36px; height: 36px; }
+  .cine-live-controls input { min-width: 0; width: 48px; flex: 1; margin: 0 3px; }
+  .cine-live-badge { display: none; }
+}
 .cine-live-now { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #ffffff14; background: #0e0e0e; }
 .cine-live-now img { width: 58px; height: 58px; flex: none; padding: 5px; border-radius: 10px; background: #1c1c1c; object-fit: contain; }
 .cine-live-now > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
