@@ -1,33 +1,34 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { isCuratedFavorite, readCuratedFavorites, toggleCuratedFavorite } from './curatedFavorites';
 
 const values = new Map<string, string>();
 
 beforeEach(() => {
   values.clear();
-  vi.stubGlobal('localStorage', {
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value); },
-  });
-  vi.stubGlobal('window', new EventTarget());
+  } });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() });
 });
 
 test('salva, restaura e remove filmes e séries sem misturar IDs iguais', () => {
   const movie = { id: 42, title: 'Filme', type: 'movie', poster: '/filme.jpg' };
   const series = { id: 42, title: 'Série', type: 'series' };
 
-  expect(toggleCuratedFavorite(movie)).toBe(true);
-  expect(toggleCuratedFavorite(series)).toBe(true);
-  expect(readCuratedFavorites()).toHaveLength(2);
-  expect(isCuratedFavorite(movie)).toBe(true);
-  expect(readCuratedFavorites()[0].poster).toBe('/filme.jpg');
+  assert.equal(toggleCuratedFavorite(movie), true);
+  assert.equal(toggleCuratedFavorite(series), true);
+  assert.equal(readCuratedFavorites().length, 2);
+  assert.equal(isCuratedFavorite(movie), true);
+  assert.equal(readCuratedFavorites()[0].poster, '/filme.jpg');
 
-  expect(toggleCuratedFavorite(movie)).toBe(false);
-  expect(isCuratedFavorite(movie)).toBe(false);
-  expect(isCuratedFavorite(series)).toBe(true);
+  assert.equal(toggleCuratedFavorite(movie), false);
+  assert.equal(isCuratedFavorite(movie), false);
+  assert.equal(isCuratedFavorite(series), true);
 });
 
 test('ignora dados de favoritos inválidos no armazenamento', () => {
   values.set('cinepl-curated-favorites-v1', '{');
-  expect(readCuratedFavorites()).toEqual([]);
+  assert.deepEqual(readCuratedFavorites(), []);
 });

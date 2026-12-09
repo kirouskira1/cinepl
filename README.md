@@ -19,5 +19,6 @@ O servidor Express em `server.ts` fornece a API e o aplicativo. A porta pode ser
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
